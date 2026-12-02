@@ -1,9 +1,13 @@
 import { NavLink } from 'react-router'
-import { NAV_ITEMS } from '../app/navigation'
+import { navItemsFor } from '../app/navigation'
+import { useMe } from '../auth/context'
 import { DollarRateBadge } from '../exchange-rates/DollarRateBadge'
 import { Greeting } from './Greeting'
+import { SignOutButton } from './SignOutButton'
 
 export function Sidebar() {
+  const me = useMe()
+
   return (
     <aside className="border-line bg-surface fixed inset-y-0 left-0 hidden w-64 flex-col border-r md:flex">
       <div className="border-line border-b px-6 py-7">
@@ -12,7 +16,7 @@ export function Sidebar() {
       </div>
 
       <nav aria-label="Principal" className="flex flex-1 flex-col gap-1 p-3">
-        {NAV_ITEMS.map(({ path, label, icon: Icon }) => (
+        {navItemsFor(me).map(({ path, label, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}
@@ -31,8 +35,9 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="p-3">
+      <div className="flex flex-col gap-2 p-3">
         <DollarRateBadge />
+        <SignOutButton />
       </div>
     </aside>
   )

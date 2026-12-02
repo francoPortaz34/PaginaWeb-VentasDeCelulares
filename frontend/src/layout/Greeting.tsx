@@ -1,10 +1,10 @@
-import { useCurrentUser } from '../auth/useCurrentUser'
+import { useMe } from '../auth/context'
 
 export function Greeting() {
-  const { name } = useCurrentUser()
+  const { name } = useMe()
 
   return (
-    <p className="text-lg font-semibold tracking-tight">
+    <p className="truncate text-lg font-semibold tracking-tight">
       Hola, <span className="text-accent">{name}</span>
     </p>
   )

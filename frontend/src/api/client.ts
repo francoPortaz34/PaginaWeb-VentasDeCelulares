@@ -1,3 +1,5 @@
+import { accessToken, supabase } from '../auth/supabase'
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -18,14 +20,18 @@ async function toApiError(response: Response): Promise<ApiError> {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const token = await accessToken()
   const response = await fetch(`/api${path}`, {
     method,
     headers: {
       Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+  // La API ya no acepta la sesión (vencida o revocada): se vuelve al ingreso.
+  if (response.status === 401 && token) await supabase.auth.signOut()
   if (!response.ok) throw await toApiError(response)
   return response.json() as Promise<T>
 }

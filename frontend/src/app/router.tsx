@@ -1,20 +1,33 @@
 import { createBrowserRouter } from 'react-router'
+import { RequireAuth } from '../auth/RequireAuth'
 import { AppLayout } from '../layout/AppLayout'
+import { AdminPage } from '../pages/AdminPage'
 import { CustomerDetailPage } from '../pages/CustomerDetailPage'
 import { CustomersPage } from '../pages/CustomersPage'
 import { EditDevicePage } from '../pages/EditDevicePage'
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
 import { HomePage } from '../pages/HomePage'
+import { LoginPage } from '../pages/LoginPage'
 import { NewDevicePage } from '../pages/NewDevicePage'
 import { NewSalePage } from '../pages/NewSalePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfitsPage } from '../pages/ProfitsPage'
 import { SaleDetailPage } from '../pages/SaleDetailPage'
 import { SalesPage } from '../pages/SalesPage'
+import { SetPasswordPage } from '../pages/SetPasswordPage'
 import { StockPage } from '../pages/StockPage'
 
 export const router = createBrowserRouter([
+  // Públicas: no hay ruta de registro, las cuentas se crean desde el panel de admin.
+  { path: 'ingresar', element: <LoginPage /> },
+  { path: 'recuperar', element: <ForgotPasswordPage /> },
+  { path: 'definir-clave', element: <SetPasswordPage /> },
   {
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <HomePage /> },
       { path: 'stock', element: <StockPage /> },
@@ -26,6 +39,7 @@ export const router = createBrowserRouter([
       { path: 'ganancias', element: <ProfitsPage /> },
       { path: 'clientes', element: <CustomersPage /> },
       { path: 'clientes/:id', element: <CustomerDetailPage /> },
+      { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
