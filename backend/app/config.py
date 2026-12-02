@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     environment: str = "development"
     frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
     migrations_database_url: str | None = None
+    database_url: str | None = None
+    exchange_rate_sync_hours: float = 6
 
 
 @lru_cache
