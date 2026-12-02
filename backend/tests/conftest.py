@@ -26,3 +26,13 @@ def empty_database_url():
             yield make_conninfo(admin_url, dbname=name)
         finally:
             admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
+
+
+@pytest.fixture
+def db(empty_database_url):
+    """Conexión a una base temporal con todas las migraciones aplicadas."""
+    from app.migrate import migrate
+
+    migrate(empty_database_url)
+    with psycopg.connect(empty_database_url, autocommit=True) as conn:
+        yield conn
