@@ -11,14 +11,19 @@ En producción, FastAPI sirve el build del frontend desde el mismo servidor.
 
 - Python 3.12 y [uv](https://docs.astral.sh/uv/)
 - Node.js 24 y npm
+- Docker (Postgres local para desarrollo y tests)
 
 ## Desarrollo
 
 ```bash
+# Base de datos local (127.0.0.1:5433)
+docker compose up -d
+
 # API (http://127.0.0.1:8000)
 cd backend
 cp .env.example .env
 uv sync
+uv run python -m app.migrate
 uv run uvicorn app.main:app --reload
 
 # Frontend (http://localhost:5173, redirige /api a la API)

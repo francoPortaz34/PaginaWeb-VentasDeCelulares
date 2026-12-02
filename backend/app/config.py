@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     app_name: str = "Gestión de Celulares"
     environment: str = "development"
     frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
+    migrations_database_url: str | None = None
 
 
 @lru_cache
