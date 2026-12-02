@@ -42,6 +42,25 @@ cd backend  && uv run ruff check . && uv run ruff format --check . && uv run pyt
 cd frontend && npm run lint && npm run format:check && npm run build
 ```
 
+## Supabase
+
+La base y la autenticación de producción están en Supabase. Las credenciales van en `backend/.env.supabase`, que Git ignora:
+
+```bash
+# Conexión de administrador (Connect → Session pooler, puerto 5432): solo para migrar.
+MIGRATIONS_DATABASE_URL=postgresql://postgres.<proyecto>:<clave>@<host>.pooler.supabase.com:5432/postgres
+# Conexión de la API: usuario 'api', miembro de app_api (sujeto a RLS).
+DATABASE_URL=postgresql://api.<proyecto>:<clave>@<host>.pooler.supabase.com:5432/postgres
+```
+
+Puesta en marcha de un proyecto nuevo:
+
+1. Desactivar el registro público: Authentication → Sign In / Providers → "Allow new users to sign up".
+2. Aplicar las migraciones: `uv run --env-file .env.supabase python -m app.migrate`
+3. Crear el usuario de la API, una sola vez y con una clave aleatoria:
+   `CREATE ROLE api LOGIN PASSWORD '...' IN ROLE app_api;`
+   Al pasar por el pooler, el usuario se escribe `api.<proyecto>`.
+
 ## Producción (un solo servidor)
 
 ```bash
