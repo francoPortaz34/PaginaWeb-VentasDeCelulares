@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from app.api import health
 from app.config import Settings, get_settings
 from app.db import create_pool
+from app.devices import router as devices
 from app.exchange_rates import router as exchange_rates
 from app.exchange_rates.bcra import BcraClient
 from app.exchange_rates.scheduler import run_periodic_sync
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title=settings.app_name, lifespan=build_lifespan(settings))
     app.include_router(health.router, prefix="/api")
     app.include_router(exchange_rates.router, prefix="/api")
+    app.include_router(devices.router, prefix="/api")
 
     # En desarrollo el frontend lo sirve Vite; solo se monta si existe el build.
     if (settings.frontend_dist / "index.html").is_file():
