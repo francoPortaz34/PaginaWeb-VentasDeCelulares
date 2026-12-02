@@ -4,9 +4,11 @@ import type { Currency } from '../lib/format'
 
 export type PaymentMethod = 'cash' | 'transfer' | 'mercado_pago' | 'card'
 
+/** Cliente existente (`customer_id`) o nuevo (`customer`), uno de los dos. */
 export interface SaleInput {
   device_id: string
-  customer: CustomerInput
+  customer_id: string | null
+  customer: CustomerInput | null
   sold_on: string
   price: string
   currency: Currency
@@ -40,7 +42,7 @@ export interface Sale {
     color: string | null
     imei: string
   }
-  customer: { id: string; full_name: string; document_id: string }
+  customer: { id: string; full_name: string; phone: string | null }
 }
 
 export interface SaleFilters {

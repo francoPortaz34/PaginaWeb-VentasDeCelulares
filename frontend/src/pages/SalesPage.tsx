@@ -42,7 +42,7 @@ export function SalesPage() {
       <SearchInput
         value={search}
         onChange={setSearch}
-        placeholder="Buscar por cliente, DNI, IMEI o modelo"
+        placeholder="Buscar por cliente, IMEI o modelo"
         className="mb-6"
       />
 

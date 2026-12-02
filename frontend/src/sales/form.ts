@@ -1,13 +1,14 @@
 import { parseAmount, todayIso, type Currency } from '../lib/format'
+import type { Customer } from '../customers/api'
 import type { Device } from '../devices/api'
 import type { PaymentMethod, SaleInput } from './api'
 
 /** Valores tal como están en los inputs (todo texto). */
 export interface SaleFormValues {
   device: Device | null
+  /** Cliente registrado elegido de las sugerencias; null si es un cliente nuevo. */
+  customer: Customer | null
   full_name: string
-  document_id: string
-  email: string
   phone: string
   price: string
   currency: Currency
@@ -24,21 +25,19 @@ export type SaleErrors = Partial<Record<SaleField, string>>
 
 export const STEPS = [
   { title: 'Equipo', fields: ['device'] },
-  { title: 'Cliente', fields: ['document_id', 'full_name', 'email', 'phone'] },
+  { title: 'Cliente', fields: ['full_name', 'phone'] },
   { title: 'Pago', fields: ['price', 'installments', 'sold_on', 'warranty_months'] },
 ] as const satisfies readonly { title: string; fields: readonly SaleField[] }[]
 
 export const CUSTOMER_STEP = 1
 
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const PHONE = /^[\d\s()+-]{6,30}$/
 
 export function emptySaleValues(device: Device | null = null): SaleFormValues {
   return {
     device,
+    customer: null,
     full_name: '',
-    document_id: '',
-    email: '',
     phone: '',
     price: device ? device.price.replace('.', ',') : '',
     currency: device?.price_currency ?? 'USD',
@@ -51,11 +50,6 @@ export function emptySaleValues(device: Device | null = null): SaleFormValues {
   }
 }
 
-/** Solo los dígitos del DNI: acepta "30.123.456". */
-export const documentDigits = (text: string) => text.replace(/\D/g, '')
-
-export const isCompleteDocument = (text: string) => /^\d{7,8}$/.test(documentDigits(text))
-
 const isWholeNumber = (text: string, min: number, max: number) =>
   /^\d+$/.test(text) && Number(text) >= min && Number(text) <= max
 
@@ -63,14 +57,13 @@ function fieldError(field: SaleField, values: SaleFormValues): string | null {
   switch (field) {
     case 'device':
       return values.device ? null : 'Elegí el equipo que se vende'
-    case 'document_id':
-      return isCompleteDocument(values.document_id) ? null : 'El DNI debe tener 7 u 8 dígitos'
     case 'full_name':
-      return values.full_name.trim() ? null : 'Ingresá el nombre completo'
-    case 'email':
-      return EMAIL.test(values.email.trim()) ? null : 'Ingresá un correo válido'
+      return values.customer || values.full_name.trim() ? null : 'Ingresá el nombre completo'
     case 'phone':
-      return PHONE.test(values.phone.trim()) ? null : 'Ingresá un teléfono válido'
+      // Opcional: solo se valida si se escribió algo.
+      return values.customer || !values.phone.trim() || PHONE.test(values.phone.trim())
+        ? null
+        : 'Ingresá un teléfono válido'
     case 'price':
       return parseAmount(values.price)
         ? null
@@ -103,12 +96,10 @@ export function validateStep(step: number, values: SaleFormValues): SaleErrors {
 export function toSaleInput(values: SaleFormValues): SaleInput {
   return {
     device_id: values.device!.id,
-    customer: {
-      full_name: values.full_name.trim(),
-      document_id: documentDigits(values.document_id),
-      email: values.email.trim(),
-      phone: values.phone.trim(),
-    },
+    customer_id: values.customer?.id ?? null,
+    customer: values.customer
+      ? null
+      : { full_name: values.full_name.trim(), phone: values.phone.trim() || null },
     sold_on: values.sold_on,
     price: parseAmount(values.price)!,
     currency: values.currency,

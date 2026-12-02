@@ -31,7 +31,7 @@ export function CustomersPage() {
       <SearchInput
         value={search}
         onChange={setSearch}
-        placeholder="Buscar por nombre, DNI, correo o teléfono"
+        placeholder="Buscar por nombre o teléfono"
         className="mb-6"
       />
 
@@ -68,8 +68,7 @@ function CustomersTable({ customers }: { customers: CustomerSummary[] }) {
         <thead className="bg-surface text-fg-muted text-xs tracking-wide uppercase">
           <tr>
             <th className="px-5 py-3 font-medium">Cliente</th>
-            <th className="px-5 py-3 font-medium">DNI</th>
-            <th className="px-5 py-3 font-medium">Contacto</th>
+            <th className="px-5 py-3 font-medium">Teléfono</th>
             <th className="px-5 py-3 text-right font-medium">Compras</th>
             <th className="px-5 py-3 font-medium">Última compra</th>
           </tr>
@@ -90,11 +89,7 @@ function CustomersTable({ customers }: { customers: CustomerSummary[] }) {
                   {customer.full_name}
                 </Link>
               </td>
-              <td className="text-fg-muted px-5 py-4 tabular-nums">{customer.document_id}</td>
-              <td className="text-fg-muted px-5 py-4">
-                {customer.phone}
-                <span className="block text-xs">{customer.email}</span>
-              </td>
+              <td className="text-fg-muted px-5 py-4 tabular-nums">{customer.phone ?? '—'}</td>
               <td className="px-5 py-4 text-right tabular-nums">{customer.purchases}</td>
               <td className="text-fg-muted px-5 py-4">
                 {customer.last_purchase_on ? formatIsoDate(customer.last_purchase_on) : '—'}
@@ -122,9 +117,7 @@ function CustomersCards({ customers }: { customers: CustomerSummary[] }) {
                 {purchasesLabel(customer.purchases)}
               </span>
             </div>
-            <p className="text-fg-muted mt-1 text-sm">
-              DNI {customer.document_id} · {customer.phone}
-            </p>
+            {customer.phone && <p className="text-fg-muted mt-1 text-sm">{customer.phone}</p>}
           </Link>
         </li>
       ))}

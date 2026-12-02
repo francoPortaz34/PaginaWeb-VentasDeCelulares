@@ -1,4 +1,4 @@
-import { ArrowLeft, Mail, Phone } from 'lucide-react'
+import { ArrowLeft, Phone } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
@@ -34,24 +34,22 @@ export function CustomerDetailPage() {
 function CustomerDetail({ customer, sales }: { customer: CustomerSummary; sales: Sale[] }) {
   return (
     <>
-      <PageHeader title={customer.full_name} description={`DNI ${customer.document_id}`} />
+      <PageHeader
+        title={customer.full_name}
+        description={`${customer.purchases} ${customer.purchases === 1 ? 'compra' : 'compras'}`}
+      />
 
-      <Card className="mb-8 flex flex-col gap-3 text-sm sm:flex-row sm:gap-8">
-        <a
-          href={`tel:${customer.phone}`}
-          className="hover:text-accent inline-flex items-center gap-2"
-        >
-          <Phone className="text-accent size-4" aria-hidden />
-          {customer.phone}
-        </a>
-        <a
-          href={`mailto:${customer.email}`}
-          className="hover:text-accent inline-flex items-center gap-2"
-        >
-          <Mail className="text-accent size-4" aria-hidden />
-          {customer.email}
-        </a>
-      </Card>
+      {customer.phone && (
+        <Card className="mb-8 text-sm">
+          <a
+            href={`tel:${customer.phone}`}
+            className="hover:text-accent inline-flex items-center gap-2"
+          >
+            <Phone className="text-accent size-4" aria-hidden />
+            {customer.phone}
+          </a>
+        </Card>
+      )}
 
       <h2 className="mb-4 text-lg font-semibold">Historial de compras</h2>
       {sales.length === 0 ? (

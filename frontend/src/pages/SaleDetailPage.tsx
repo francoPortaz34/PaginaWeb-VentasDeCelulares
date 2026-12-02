@@ -81,7 +81,7 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
             >
               {sale.customer.full_name}
             </Link>
-            <span className="text-fg-muted"> · DNI {sale.customer.document_id}</span>
+            {sale.customer.phone && <span className="text-fg-muted"> · {sale.customer.phone}</span>}
           </Item>
           <Item label="Equipo">
             <Link to={`/stock/${sale.device.id}`} className="text-accent hover:text-accent-hover">

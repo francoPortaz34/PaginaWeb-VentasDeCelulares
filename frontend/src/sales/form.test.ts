@@ -13,8 +13,6 @@ const device = {
 const filled = {
   ...emptySaleValues(device),
   full_name: ' Ana Pérez ',
-  document_id: '30.123.456',
-  email: 'ana@example.com',
   phone: '11 5555-0000',
   sold_on: '2026-12-02',
 }
@@ -31,14 +29,15 @@ describe('validateStep', () => {
     expect(validateStep(0, emptySaleValues())).toHaveProperty('device')
   })
 
-  it('exige todos los datos del cliente', () => {
-    expect(Object.keys(validateStep(1, emptySaleValues(device)))).toEqual([
-      'document_id',
-      'full_name',
-      'email',
-      'phone',
-    ])
-    expect(validateStep(1, filled)).toEqual({})
+  it('exige el nombre del cliente nuevo; el teléfono es opcional', () => {
+    expect(Object.keys(validateStep(1, emptySaleValues(device)))).toEqual(['full_name'])
+    expect(validateStep(1, { ...filled, phone: '' })).toEqual({})
+    expect(validateStep(1, { ...filled, phone: 'abc' })).toHaveProperty('phone')
+  })
+
+  it('acepta un cliente registrado sin pedir datos', () => {
+    const customer = { id: 'c1', full_name: 'Ana Pérez', phone: null }
+    expect(validateStep(1, { ...emptySaleValues(device), customer })).toEqual({})
   })
 
   it('pide cuotas solo con tarjeta', () => {
@@ -54,14 +53,23 @@ describe('validateStep', () => {
 })
 
 describe('toSaleInput', () => {
-  it('normaliza DNI, montos y campos opcionales', () => {
+  it('arma un cliente nuevo y normaliza montos y campos opcionales', () => {
     expect(toSaleInput({ ...filled, installments: '6', warranty_months: '3' })).toMatchObject({
       device_id: 'd1',
-      customer: { full_name: 'Ana Pérez', document_id: '30123456' },
+      customer_id: null,
+      customer: { full_name: 'Ana Pérez', phone: '11 5555-0000' },
       price: '550.00',
       installments: null,
       warranty_months: null,
       notes: null,
+    })
+  })
+
+  it('usa el id del cliente registrado', () => {
+    const customer = { id: 'c1', full_name: 'Ana Pérez', phone: null }
+    expect(toSaleInput({ ...filled, customer })).toMatchObject({
+      customer_id: 'c1',
+      customer: null,
     })
   })
 

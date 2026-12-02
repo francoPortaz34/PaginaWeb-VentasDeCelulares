@@ -8,7 +8,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react'
-import { useCallback, useEffect, useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
@@ -18,7 +18,7 @@ import { MoneyField } from '../components/MoneyField'
 import { SearchInput } from '../components/SearchInput'
 import { Segmented } from '../components/Segmented'
 import { StepIndicator } from '../components/StepIndicator'
-import { findCustomerByDocument } from '../customers/api'
+import { listCustomers } from '../customers/api'
 import { listDevices, type Device } from '../devices/api'
 import { deviceSpecs } from '../devices/format'
 import { useLatestRate } from '../exchange-rates/useLatestRate'
@@ -27,8 +27,6 @@ import { useAsync } from '../lib/useAsync'
 import type { SaleInput } from './api'
 import {
   CUSTOMER_STEP,
-  documentDigits,
-  isCompleteDocument,
   STEPS,
   toSaleInput,
   validateStep,
@@ -235,7 +233,8 @@ function DeviceStep({
   )
 }
 
-type Lookup = { document: string; found: boolean }
+const MIN_SEARCH = 2
+const MAX_SUGGESTIONS = 5
 
 function CustomerStep({
   values,
@@ -243,93 +242,117 @@ function CustomerStep({
   set,
   update,
 }: StepProps & { update: (changes: Partial<SaleFormValues>) => void }) {
-  const [lookup, setLookup] = useState<Lookup | null>(null)
-  const document = documentDigits(values.document_id)
-  const complete = isCompleteDocument(values.document_id)
+  const [query, setQuery] = useState('')
+  const name = values.full_name.trim()
 
-  // Al completar el DNI se busca el cliente y, si existe, se completan sus datos.
   useEffect(() => {
-    if (!complete) return
-    let active = true
-    const timer = setTimeout(() => {
-      findCustomerByDocument(document).then(
-        (customer) => {
-          if (!active) return
-          setLookup({ document, found: customer !== null })
-          if (customer) {
-            update({ full_name: customer.full_name, email: customer.email, phone: customer.phone })
-          }
-        },
-        () => active && setLookup(null),
-      )
-    }, 300)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [document, complete, update])
+    const timer = setTimeout(() => setQuery(name), 250)
+    return () => clearTimeout(timer)
+  }, [name])
 
-  const current = complete && lookup?.document === document ? lookup : null
-
-  const textField = (
-    field: 'full_name' | 'email' | 'phone',
-    label: string,
-    props: InputHTMLAttributes<HTMLInputElement>,
-  ) => (
-    <Field label={label} error={errors[field]}>
-      {({ id, describedBy }) => (
-        <input
-          id={id}
-          value={values[field]}
-          onChange={(e) => set(field, e.target.value)}
-          aria-invalid={!!errors[field]}
-          aria-describedby={describedBy}
-          className={INPUT_CLASS}
-          {...props}
-        />
-      )}
-    </Field>
+  const { state: suggestions } = useAsync(
+    () => (query.length >= MIN_SEARCH ? listCustomers(query) : Promise.resolve([])),
+    query,
   )
+
+  if (values.customer) {
+    return (
+      <div className="border-accent bg-accent/10 flex items-center justify-between gap-3 rounded-xl border p-4">
+        <div className="min-w-0">
+          <p className="text-success inline-flex items-center gap-1 text-xs font-medium">
+            <UserCheck className="size-3.5" aria-hidden />
+            Cliente registrado
+          </p>
+          <p className="mt-1 font-semibold">{values.customer.full_name}</p>
+          {values.customer.phone && (
+            <p className="text-fg-muted text-sm">{values.customer.phone}</p>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          onClick={() => update({ customer: null, full_name: '', phone: '' })}
+        >
+          Cambiar
+        </Button>
+      </div>
+    )
+  }
+
+  const matches = suggestions.status === 'ready' ? suggestions.data.slice(0, MAX_SUGGESTIONS) : []
 
   return (
     <div className="flex flex-col gap-2">
       <Field
-        label="DNI"
-        error={errors.document_id}
+        label="Nombre completo"
+        error={errors.full_name}
         hint={
-          current?.found ? (
-            <span className="text-success inline-flex items-center gap-1">
-              <UserCheck className="size-3.5" aria-hidden />
-              Cliente registrado: completamos sus datos
-            </span>
-          ) : current ? (
+          matches.length > 0 ? (
+            'Elegí un cliente registrado o seguí escribiendo para crear uno nuevo'
+          ) : name.length >= MIN_SEARCH ? (
             <span className="inline-flex items-center gap-1">
               <UserPlus className="size-3.5" aria-hidden />
               Cliente nuevo: se registra al guardar la venta
             </span>
           ) : (
-            'Con o sin puntos'
+            'Escribí el nombre para buscar clientes registrados'
           )
         }
       >
         {({ id, describedBy }) => (
           <input
             id={id}
-            value={values.document_id}
-            onChange={(e) => set('document_id', e.target.value)}
-            aria-invalid={!!errors.document_id}
+            value={values.full_name}
+            onChange={(e) => set('full_name', e.target.value)}
+            aria-invalid={!!errors.full_name}
             aria-describedby={describedBy}
-            inputMode="numeric"
             autoComplete="off"
             autoFocus
-            maxLength={10}
-            className={`${INPUT_CLASS} tabular-nums`}
+            className={INPUT_CLASS}
           />
         )}
       </Field>
-      {textField('full_name', 'Nombre completo', { autoComplete: 'off' })}
-      {textField('email', 'Correo', { type: 'email', inputMode: 'email', autoComplete: 'off' })}
-      {textField('phone', 'Teléfono', { type: 'tel', inputMode: 'tel', autoComplete: 'off' })}
+
+      {matches.length > 0 && (
+        <ul className="-mt-1 mb-4 flex flex-col gap-2" aria-label="Clientes registrados">
+          {matches.map((customer) => (
+            <li key={customer.id}>
+              <button
+                type="button"
+                onClick={() =>
+                  update({ customer, full_name: customer.full_name, phone: customer.phone ?? '' })
+                }
+                className="border-line hover:border-accent flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{customer.full_name}</span>
+                  {customer.phone && (
+                    <span className="text-fg-muted block text-sm">{customer.phone}</span>
+                  )}
+                </span>
+                <span className="text-fg-muted shrink-0 text-xs">
+                  {customer.purchases} {customer.purchases === 1 ? 'compra' : 'compras'}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Field label="Teléfono (opcional)" error={errors.phone}>
+        {({ id, describedBy }) => (
+          <input
+            id={id}
+            type="tel"
+            inputMode="tel"
+            value={values.phone}
+            onChange={(e) => set('phone', e.target.value)}
+            aria-invalid={!!errors.phone}
+            aria-describedby={describedBy}
+            autoComplete="off"
+            className={INPUT_CLASS}
+          />
+        )}
+      </Field>
     </div>
   )
 }
