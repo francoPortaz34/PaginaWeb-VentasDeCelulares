@@ -1,6 +1,9 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
@@ -10,6 +13,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Gestión de Celulares"
     environment: str = "development"
+    frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
 
 
 @lru_cache
