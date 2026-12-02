@@ -1,8 +1,12 @@
 """Carga un negocio de prueba con equipos de ejemplo. Solo para desarrollo.
 
-Uso: uv run python -m app.seed
+Uso: uv run python -m app.seed [--owner-id <UID> --owner-email <correo>]
+
+Con --owner-id, el negocio queda asociado a ese usuario de Supabase Auth (el UID
+se ve en Authentication -> Users) y se puede usar iniciando sesión con él.
 """
 
+import argparse
 from uuid import UUID
 
 import psycopg
@@ -10,7 +14,6 @@ import psycopg
 from app.config import get_settings
 
 DEV_BUSINESS_ID = UUID("00000000-0000-4000-8000-000000000001")
-DEV_USER_ID = UUID("00000000-0000-4000-8000-000000000002")
 
 # (marca, modelo, GB, color, IMEI, costo, moneda costo, precio, moneda precio, estado, proveedor)
 DEVICES = [
@@ -31,18 +34,19 @@ DEVICES = [
 ]  # fmt: skip
 
 
-def seed(database_url: str) -> None:
+def seed(database_url: str, owner_id: UUID | None = None, owner_email: str | None = None) -> None:
     with psycopg.connect(database_url) as conn:
         conn.execute(
             "INSERT INTO businesses (id, name) VALUES (%s, 'Negocio de prueba')"
             " ON CONFLICT (id) DO NOTHING",
             (DEV_BUSINESS_ID,),
         )
-        conn.execute(
-            "INSERT INTO members (user_id, business_id, display_name) VALUES (%s, %s, 'Franco')"
-            " ON CONFLICT (user_id) DO NOTHING",
-            (DEV_USER_ID, DEV_BUSINESS_ID),
-        )
+        if owner_id:
+            conn.execute(
+                "INSERT INTO members (user_id, business_id, display_name, email)"
+                " VALUES (%s, %s, 'Franco', %s) ON CONFLICT (user_id) DO NOTHING",
+                (owner_id, DEV_BUSINESS_ID, owner_email),
+            )
         with conn.cursor() as cur:
             cur.executemany(
                 "INSERT INTO devices (business_id, brand, model, storage_gb, color, imei,"
@@ -54,8 +58,15 @@ def seed(database_url: str) -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--owner-id", type=UUID)
+    parser.add_argument("--owner-email")
+    args = parser.parse_args()
+
     settings = get_settings()
     if not settings.is_development or not settings.migrations_database_url:
         raise SystemExit("El seed solo corre en desarrollo y necesita MIGRATIONS_DATABASE_URL")
-    seed(settings.migrations_database_url)
-    print(f"Negocio de prueba listo: DEV_BUSINESS_ID={DEV_BUSINESS_ID}")
+    seed(settings.migrations_database_url, args.owner_id, args.owner_email)
+    print(
+        "Negocio de prueba listo" + (f" para el usuario {args.owner_id}" if args.owner_id else "")
+    )

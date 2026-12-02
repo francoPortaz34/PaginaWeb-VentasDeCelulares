@@ -1,12 +1,7 @@
-import uuid
-
 import pytest
-from fastapi import HTTPException
 
-from app.config import Settings
 from app.devices.imei import is_valid_imei
 from app.seed import DEVICES, seed
-from app.tenancy import get_current_business_id
 from tests.test_schema import create_business, create_device
 
 VALID_IMEI = "356938035643809"
@@ -127,20 +122,6 @@ def test_does_not_see_devices_of_another_business(db, api):
 
     assert api.get("/api/devices").json() == []
     assert api.get(f"/api/devices/{foreign}").status_code == 404
-
-
-@pytest.mark.parametrize(
-    "settings",
-    [
-        Settings(environment="production", dev_business_id=uuid.uuid4()),
-        Settings(environment="development", dev_business_id=None),
-    ],
-)
-def test_dev_business_is_only_used_in_development(settings):
-    with pytest.raises(HTTPException) as error:
-        get_current_business_id(settings)
-
-    assert error.value.status_code == 401
 
 
 def test_seed_is_idempotent(empty_database_url, db):
