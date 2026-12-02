@@ -4,6 +4,7 @@ Es la única vía para crear cuentas: el registro público está desactivado en
 Supabase y el backend no expone ningún otro endpoint de alta.
 """
 
+import logging
 from typing import Annotated
 from uuid import UUID
 
@@ -13,11 +14,12 @@ from pydantic import BaseModel, EmailStr, StringConstraints
 
 from app.admin import repository
 from app.admin.repository import BusinessOut, BusinessStatus
-from app.auth.supabase_admin import SupabaseAdmin, UserAlreadyExists
+from app.auth.supabase_admin import InviteFailed, SupabaseAdmin, UserAlreadyExists
 from app.tenancy import AdminConnection, AppSettings
 from app.types import RequiredText
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+logger = logging.getLogger(__name__)
 
 NOT_FOUND = "Comercio no encontrado"
 
@@ -51,6 +53,12 @@ def create_business(
     except UserAlreadyExists:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Ya existe un usuario con ese correo"
+        ) from None
+    except InviteFailed as error:
+        logger.error("Supabase rechazó la invitación: %s", error)
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY,
+            f"No se pudo enviar la invitación ({error}). Revisá la configuración de correo.",
         ) from None
     repository.insert_owner(conn, business_id, user_id, data.owner_name, data.owner_email)
     return repository.get_business(conn, business_id)

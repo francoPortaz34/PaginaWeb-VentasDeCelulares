@@ -9,6 +9,10 @@ class UserAlreadyExists(Exception):
     pass
 
 
+class InviteFailed(Exception):
+    """Supabase no pudo crear o enviar la invitación (por ejemplo, falla del SMTP)."""
+
+
 class SupabaseAdmin:
     def __init__(self, supabase_url: str, secret_key: str, http: httpx.Client) -> None:
         self._url = f"{supabase_url}/auth/v1"
@@ -25,5 +29,14 @@ class SupabaseAdmin:
         )
         if response.status_code == 422:
             raise UserAlreadyExists
-        response.raise_for_status()
+        if response.is_error:
+            raise InviteFailed(_error_message(response))
         return UUID(response.json()["id"])
+
+
+def _error_message(response: httpx.Response) -> str:
+    try:
+        body = response.json()
+    except ValueError:
+        return f"HTTP {response.status_code}"
+    return body.get("msg") or body.get("error_description") or f"HTTP {response.status_code}"

@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
-from app.auth.supabase_admin import UserAlreadyExists
+from app.auth.supabase_admin import InviteFailed, UserAlreadyExists
 from app.auth.tokens import InvalidToken, TokenVerifier
 from app.config import Settings
 from app.main import create_app
@@ -199,6 +199,16 @@ def test_failed_invitation_leaves_no_business(client):
     response = client.post("/api/admin/businesses", headers=ADMIN, json=NEW_BUSINESS)
 
     assert response.status_code == 409
+    assert client.get("/api/admin/businesses", headers=ADMIN).json() == []
+
+
+def test_email_failure_is_reported_and_leaves_no_business(client):
+    client.app.state.supabase_admin.fail_with = InviteFailed("Error sending invite email")
+
+    response = client.post("/api/admin/businesses", headers=ADMIN, json=NEW_BUSINESS)
+
+    assert response.status_code == 502
+    assert "Error sending invite email" in response.json()["detail"]
     assert client.get("/api/admin/businesses", headers=ADMIN).json() == []
 
 
