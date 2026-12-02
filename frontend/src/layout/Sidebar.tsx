@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { NAV_ITEMS } from '../app/navigation'
+import { DollarRateBadge } from '../exchange-rates/DollarRateBadge'
 import { Greeting } from './Greeting'
 
 export function Sidebar() {
@@ -29,6 +30,10 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <div className="p-3">
+        <DollarRateBadge />
+      </div>
     </aside>
   )
 }
