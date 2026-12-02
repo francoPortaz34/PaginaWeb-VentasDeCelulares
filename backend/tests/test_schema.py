@@ -18,11 +18,10 @@ def create_device(db, business_id, imei=IMEI):
     ).fetchone()[0]
 
 
-def create_customer(db, business_id, document_id="30123456"):
+def create_customer(db, business_id):
     return db.execute(
-        "INSERT INTO customers (business_id, full_name, document_id, phone, email)"
-        " VALUES (%s, 'Ana Pérez', %s, '1155550000', 'ana@example.com') RETURNING id",
-        (business_id, document_id),
+        "INSERT INTO customers (business_id, full_name) VALUES (%s, 'Ana Pérez') RETURNING id",
+        (business_id,),
     ).fetchone()[0]
 
 
@@ -84,16 +83,3 @@ def test_non_card_sale_rejects_installments(db):
     device, customer = create_device(db, business), create_customer(db, business)
     with pytest.raises(psycopg.errors.CheckViolation):
         create_sale(db, business, device, customer, payment="cash", installments=3)
-
-
-def test_customer_document_is_unique_within_a_business(db):
-    business = create_business(db)
-    create_customer(db, business)
-    with pytest.raises(psycopg.errors.UniqueViolation):
-        create_customer(db, business)
-
-
-@pytest.mark.parametrize("document_id", ["123456", "123456789", "30.123.456"])
-def test_rejects_malformed_document(db, document_id):
-    with pytest.raises(psycopg.errors.CheckViolation):
-        create_customer(db, create_business(db), document_id)

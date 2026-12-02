@@ -14,7 +14,7 @@ SELECT_SQL = """
            s.payment_method, s.installments, nullif(s.warranty_months, 0) AS warranty_months,
            s.notes, s.voided_at, s.void_reason,
            d.id AS device_id, d.brand, d.model, d.storage_gb, d.color, d.imei,
-           c.id AS customer_id, c.full_name, c.document_id
+           c.id AS customer_id, c.full_name, c.phone
     FROM sales s
     JOIN devices d ON d.id = s.device_id AND d.business_id = s.business_id
     JOIN customers c ON c.id = s.customer_id AND c.business_id = s.business_id
@@ -33,7 +33,7 @@ def _to_sale(row: dict) -> SaleOut:
         customer={
             "id": row["customer_id"],
             "full_name": row["full_name"],
-            "document_id": row["document_id"],
+            "phone": row["phone"],
         },
     )
 
@@ -51,7 +51,7 @@ def list_sales(
     params: dict[str, object] = {"business_id": business_id}
     if search:
         sql += (
-            " AND (c.full_name ILIKE %(contains)s OR c.document_id LIKE %(prefix)s"
+            " AND (c.full_name ILIKE %(contains)s"
             " OR d.imei LIKE %(prefix)s OR (d.brand || ' ' || d.model) ILIKE %(contains)s)"
         )
         escaped = escape_like(search)

@@ -15,6 +15,7 @@ ERROR_STATUS = {
     service.AlreadyVoided: status.HTTP_409_CONFLICT,
     service.NoExchangeRate: status.HTTP_422_UNPROCESSABLE_CONTENT,
     service.SaleNotFound: status.HTTP_404_NOT_FOUND,
+    service.CustomerNotFound: status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 
 

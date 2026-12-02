@@ -28,6 +28,11 @@ class NoExchangeRate(SaleError):
         super().__init__("No hay cotización del dólar para esa fecha")
 
 
+class CustomerNotFound(SaleError):
+    def __init__(self) -> None:
+        super().__init__("Cliente no encontrado")
+
+
 class SaleNotFound(SaleError):
     def __init__(self) -> None:
         super().__init__("Venta no encontrada")
@@ -39,11 +44,13 @@ class AlreadyVoided(SaleError):
 
 
 def register_sale(conn: psycopg.Connection, business_id: UUID, data: SaleIn) -> SaleOut:
-    """Registra la venta: cliente (alta o actualización por DNI), equipo a vendido y
-    copia del costo y la cotización vigente en la fecha de venta."""
+    """Registra la venta: cliente existente o nuevo, equipo a vendido y copia del
+    costo y la cotización vigente en la fecha de venta."""
     rate = rates.rate_on(conn, BCRA, data.sold_on)
     if rate is None:
         raise NoExchangeRate
+    if data.customer_id and not customers.exists(conn, business_id, data.customer_id):
+        raise CustomerNotFound
 
     device = devices.change_status(
         conn, business_id, data.device_id, DeviceStatus.AVAILABLE, DeviceStatus.SOLD
@@ -51,7 +58,7 @@ def register_sale(conn: psycopg.Connection, business_id: UUID, data: SaleIn) -> 
     if device is None:
         raise DeviceNotAvailable
 
-    customer_id = customers.upsert_by_document(conn, business_id, data.customer)
+    customer_id = data.customer_id or customers.create_customer(conn, business_id, data.customer)
     sale_id = sales.insert_sale(conn, business_id, data, device, customer_id, rate.rate)
     return sales.get_sale(conn, business_id, sale_id)
 

@@ -8,12 +8,7 @@ from app.exchange_rates.models import BCRA, DailyRate
 from app.types import convert
 from tests.test_devices import OTHER_VALID_IMEI, device_payload
 
-CUSTOMER = {
-    "full_name": "Ana Pérez",
-    "document_id": "30.123.456",
-    "email": "Ana@Example.com",
-    "phone": "11 5555-0000",
-}
+CUSTOMER = {"full_name": " Ana Pérez ", "phone": "11 5555-0000"}
 
 
 @pytest.fixture
@@ -61,7 +56,7 @@ def test_register_sale(api, rate, device):
     assert sale["profit"] == "130.00"
     assert sale["exchange_rate"] == "1600.0000"
     assert sale["warranty_months"] == 3
-    assert sale["customer"]["document_id"] == "30123456"
+    assert sale["customer"]["full_name"] == "Ana Pérez"
     assert sale["device"]["imei"] == device["imei"]
     assert api.get(f"/api/devices/{device['id']}").json()["status"] == "sold"
 
@@ -103,9 +98,10 @@ def test_requires_an_exchange_rate(api, device):
     [
         {"payment_method": "card"},
         {"payment_method": "cash", "installments": 3},
-        {"customer": {**CUSTOMER, "document_id": "123"}},
-        {"customer": {**CUSTOMER, "email": "sin-arroba"}},
-        {"customer": {**CUSTOMER, "phone": ""}},
+        {"customer": {**CUSTOMER, "full_name": "  "}},
+        {"customer": {**CUSTOMER, "phone": "abc"}},
+        {"customer": None},
+        {"customer_id": "00000000-0000-4000-8000-00000000ffff"},
         {"warranty_months": 0},
     ],
 )
@@ -121,17 +117,23 @@ def test_card_sale_with_installments(api, rate, device):
     assert response.json()["installments"] == 6
 
 
-def test_reuses_and_updates_the_customer_by_document(api, rate, device):
+def test_new_customer_without_phone(api, rate, device):
+    sale = api.post(
+        "/api/sales", json=sale_payload(device["id"], customer={"full_name": "Juan"})
+    ).json()
+
+    assert sale["customer"]["phone"] is None
+
+
+def test_existing_customer_accumulates_purchases(api, rate, device):
     other = api.post("/api/devices", json=device_payload(imei=OTHER_VALID_IMEI)).json()
-    api.post("/api/sales", json=sale_payload(device["id"]))
-    new_phone = {**CUSTOMER, "phone": "11 4444-0000"}
-    api.post("/api/sales", json=sale_payload(other["id"], customer=new_phone))
+    first = api.post("/api/sales", json=sale_payload(device["id"])).json()
+    customer_id = first["customer"]["id"]
+    api.post("/api/sales", json=sale_payload(other["id"], customer=None, customer_id=customer_id))
 
     customers = api.get("/api/customers").json()
 
     assert len(customers) == 1
-    assert customers[0]["phone"] == "11 4444-0000"
-    assert customers[0]["email"] == "ana@example.com"
     assert customers[0]["purchases"] == 2
 
 
@@ -169,19 +171,19 @@ def test_list_and_search_sales(api, rate, device):
 
     assert count() == 1
     assert count(q="ana") == 1
-    assert count(q="30123") == 1
     assert count(q="iphone") == 1
     assert count(q="samsung") == 0
     assert count(since="2026-11-30") == 0
     assert count(until="2026-11-29") == 1
 
 
-def test_customer_detail_and_history(api, rate, device):
+def test_customer_search_detail_and_history(api, rate, device):
     api.post("/api/sales", json=sale_payload(device["id"]))
     customer = api.get("/api/customers").json()[0]
 
     assert api.get(f"/api/customers/{customer['id']}").json()["purchases"] == 1
-    assert api.get("/api/customers/by-document/30123456").json()["full_name"] == "Ana Pérez"
-    assert api.get("/api/customers/by-document/99999999").status_code == 404
+    assert len(api.get("/api/customers", params={"q": "pér"}).json()) == 1
+    assert len(api.get("/api/customers", params={"q": "5555"}).json()) == 1
+    assert api.get("/api/customers", params={"q": "zzz"}).json() == []
     history = api.get(f"/api/customers/{customer['id']}/sales").json()
     assert [s["device"]["imei"] for s in history] == [device["imei"]]

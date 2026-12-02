@@ -18,8 +18,11 @@ class PaymentMethod(StrEnum):
 
 
 class SaleIn(BaseModel):
+    """Cliente existente (`customer_id`) o nuevo (`customer`), uno de los dos."""
+
     device_id: UUID
-    customer: CustomerIn
+    customer_id: UUID | None = None
+    customer: CustomerIn | None = None
     sold_on: date
     price: Money
     currency: Currency
@@ -27,6 +30,12 @@ class SaleIn(BaseModel):
     installments: Annotated[int, Field(ge=1, le=48)] | None = None
     warranty_months: Annotated[int, Field(ge=1, le=120)] | None = None
     notes: OptionalText = None
+
+    @model_validator(mode="after")
+    def _one_customer(self) -> Self:
+        if (self.customer_id is None) == (self.customer is None):
+            raise ValueError("Indicá un cliente existente o los datos de uno nuevo")
+        return self
 
     @model_validator(mode="after")
     def _installments_only_with_card(self) -> Self:
@@ -53,7 +62,7 @@ class SaleDevice(BaseModel):
 class SaleCustomer(BaseModel):
     id: UUID
     full_name: str
-    document_id: str
+    phone: str | None
 
 
 class SaleOut(BaseModel):
