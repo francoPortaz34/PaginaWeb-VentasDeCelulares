@@ -25,7 +25,9 @@ cp .env.example .env
 uv sync
 uv run python -m app.migrate
 uv run python -m app.seed      # negocio de prueba con equipos de ejemplo
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload --reload-dir app
+# En carpetas de OneDrive la recarga automática necesita sondeo:
+#   WATCHFILES_FORCE_POLLING=true uv run uvicorn app.main:app --reload --reload-dir app
 
 # Frontend (http://localhost:5173, redirige /api a la API)
 cd frontend
