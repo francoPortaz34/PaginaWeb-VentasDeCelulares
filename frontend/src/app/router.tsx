@@ -7,9 +7,9 @@ import { HomePage } from '../pages/HomePage'
 import { NewDevicePage } from '../pages/NewDevicePage'
 import { NewSalePage } from '../pages/NewSalePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { ProfitsPage } from '../pages/ProfitsPage'
 import { SaleDetailPage } from '../pages/SaleDetailPage'
 import { SalesPage } from '../pages/SalesPage'
-import { SectionPage } from '../pages/SectionPage'
 import { StockPage } from '../pages/StockPage'
 
 export const router = createBrowserRouter([
@@ -23,7 +23,7 @@ export const router = createBrowserRouter([
       { path: 'ventas', element: <SalesPage /> },
       { path: 'ventas/nueva', element: <NewSalePage /> },
       { path: 'ventas/:id', element: <SaleDetailPage /> },
-      { path: 'ganancias', element: <SectionPage title="Ganancias" /> },
+      { path: 'ganancias', element: <ProfitsPage /> },
       { path: 'clientes', element: <CustomersPage /> },
       { path: 'clientes/:id', element: <CustomerDetailPage /> },
       { path: '*', element: <NotFoundPage /> },

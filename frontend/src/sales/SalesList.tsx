@@ -1,20 +1,25 @@
 import { Link, useNavigate } from 'react-router'
-import { formatIsoDate, formatMoney } from '../lib/format'
+import { formatIsoDate, formatMoney, type Currency } from '../lib/format'
 import type { Sale } from './api'
-import { isVoided, paymentDescription } from './format'
+import { isVoided, paymentDescription, profitIn } from './format'
+
+interface ListOptions {
+  showCustomer: boolean
+  /** Moneda en la que se muestra la ganancia; por defecto, la de cada venta. */
+  profitCurrency?: Currency
+}
+
+interface SalesListProps extends Partial<ListOptions> {
+  sales: Sale[]
+}
 
 /** Ventas en tabla (PC) o tarjetas (celular). Las anuladas se muestran atenuadas. */
-export function SalesList({
-  sales,
-  showCustomer = true,
-}: {
-  sales: Sale[]
-  showCustomer?: boolean
-}) {
+export function SalesList({ sales, showCustomer = true, profitCurrency }: SalesListProps) {
+  const options = { showCustomer, profitCurrency }
   return (
     <>
-      <SalesTable sales={sales} showCustomer={showCustomer} />
-      <SalesCards sales={sales} showCustomer={showCustomer} />
+      <SalesTable sales={sales} options={options} />
+      <SalesCards sales={sales} options={options} />
     </>
   )
 }
@@ -27,17 +32,18 @@ function VoidedBadge() {
   )
 }
 
-function Profit({ sale }: { sale: Sale }) {
+function Profit({ sale, currency = sale.currency }: { sale: Sale; currency?: Currency }) {
   if (isVoided(sale)) return <VoidedBadge />
-  const value = Number(sale.profit)
+  const value = profitIn(sale, currency)
   return (
     <span className={`font-semibold tabular-nums ${value < 0 ? 'text-danger' : 'text-accent'}`}>
-      {formatMoney(value, sale.currency)}
+      {formatMoney(value, currency)}
     </span>
   )
 }
 
-function SalesTable({ sales, showCustomer }: { sales: Sale[]; showCustomer: boolean }) {
+function SalesTable({ sales, options }: { sales: Sale[]; options: ListOptions }) {
+  const { showCustomer, profitCurrency } = options
   const navigate = useNavigate()
 
   return (
@@ -77,7 +83,7 @@ function SalesTable({ sales, showCustomer }: { sales: Sale[]; showCustomer: bool
                 {formatMoney(sale.price, sale.currency)}
               </td>
               <td className="px-5 py-4 text-right">
-                <Profit sale={sale} />
+                <Profit sale={sale} currency={profitCurrency} />
               </td>
             </tr>
           ))}
@@ -87,7 +93,8 @@ function SalesTable({ sales, showCustomer }: { sales: Sale[]; showCustomer: bool
   )
 }
 
-function SalesCards({ sales, showCustomer }: { sales: Sale[]; showCustomer: boolean }) {
+function SalesCards({ sales, options }: { sales: Sale[]; options: ListOptions }) {
+  const { showCustomer, profitCurrency } = options
   return (
     <ul className="flex flex-col gap-3 md:hidden">
       {sales.map((sale) => (
@@ -112,7 +119,7 @@ function SalesCards({ sales, showCustomer }: { sales: Sale[]; showCustomer: bool
             </div>
             <div className="mt-3 flex items-center justify-between gap-3 text-sm">
               <span className="text-fg-muted">{paymentDescription(sale)}</span>
-              <Profit sale={sale} />
+              <Profit sale={sale} currency={profitCurrency} />
             </div>
           </Link>
         </li>
