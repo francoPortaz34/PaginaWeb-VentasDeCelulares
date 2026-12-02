@@ -1,7 +1,7 @@
-import { ArchiveRestore, ArrowLeft, Trash2 } from 'lucide-react'
+import { ArchiveRestore, ArrowLeft, Receipt, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Button } from '../components/Button'
+import { Button, ButtonLink } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { getDevice, restoreDevice, retireDevice, updateDevice, type Device } from '../devices/api'
@@ -70,8 +70,14 @@ function StatusActions({ device, onChange }: { device: Device; onChange: () => v
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <StatusBadge status={device.status} />
+      {device.status === 'available' && !confirming && (
+        <ButtonLink to={`/ventas/nueva?equipo=${device.id}`}>
+          <Receipt className="size-4" aria-hidden />
+          Vender
+        </ButtonLink>
+      )}
       {device.status === 'available' &&
         (confirming ? (
           <>

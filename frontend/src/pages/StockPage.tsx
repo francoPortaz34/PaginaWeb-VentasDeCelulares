@@ -1,10 +1,10 @@
-import { Plus, Search } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ButtonLink } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
-import { INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
+import { SearchInput } from '../components/SearchInput'
 import { Segmented } from '../components/Segmented'
 import { listDevices, type Device, type DeviceStatus } from '../devices/api'
 import { deviceSpecs } from '../devices/format'
@@ -70,20 +70,12 @@ export function StockPage() {
       </div>
 
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center">
-        <label className="relative flex-1">
-          <span className="sr-only">Buscar</span>
-          <Search
-            className="text-fg-muted pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar por IMEI, modelo o proveedor"
-            className={`${INPUT_CLASS} pl-12`}
-          />
-        </label>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Buscar por IMEI, modelo o proveedor"
+          className="flex-1"
+        />
         <Segmented label="Estado" options={FILTERS} value={status} onChange={setStatus} />
       </div>
 

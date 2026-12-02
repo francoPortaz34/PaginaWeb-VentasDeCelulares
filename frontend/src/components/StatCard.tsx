@@ -4,10 +4,12 @@ import { Card } from './Card'
 interface StatCardProps {
   label: string
   value: string
+  /** Dato secundario debajo del valor, por ejemplo el equivalente en otra moneda. */
+  detail?: string
   icon: LucideIcon
 }
 
-export function StatCard({ label, value, icon: Icon }: StatCardProps) {
+export function StatCard({ label, value, detail, icon: Icon }: StatCardProps) {
   return (
     <Card>
       <div className="flex items-start justify-between gap-4">
@@ -15,6 +17,7 @@ export function StatCard({ label, value, icon: Icon }: StatCardProps) {
         <Icon className="text-accent size-5" aria-hidden />
       </div>
       <p className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+      {detail && <p className="text-fg-muted mt-1 text-sm tabular-nums">{detail}</p>}
     </Card>
   )
 }

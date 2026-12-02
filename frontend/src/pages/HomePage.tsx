@@ -1,16 +1,31 @@
 import { DollarSign, Receipt, Smartphone } from 'lucide-react'
+import { Link } from 'react-router'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { StatCard } from '../components/StatCard'
 import { listDevices } from '../devices/api'
 import { DollarRateCard } from '../exchange-rates/DollarRateCard'
+import { formatMoney, todayIso } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { listSales } from '../sales/api'
+import { isVoided, profitIn } from '../sales/format'
+import { SalesList } from '../sales/SalesList'
+
+const RECENT_SALES = 5
+
+/** Primer día del mes en curso (AAAA-MM-01). */
+const startOfMonth = () => `${todayIso().slice(0, 7)}-01`
 
 export function HomePage() {
-  // Con el volumen de un local alcanza con contar la lista; si crece, va un endpoint de resumen.
+  // Con el volumen de un local alcanza con traer las listas; si crece, va un endpoint de resumen.
   const { state: available } = useAsync(() => listDevices({ status: 'available' }), 'available')
-  const availableCount = available.status === 'ready' ? String(available.data.length) : '—'
+  const { state: monthSales } = useAsync(() => listSales({ since: startOfMonth() }), 'month')
+  const { state: recent } = useAsync(() => listSales(), 'recent')
+
+  const valid = monthSales.status === 'ready' ? monthSales.data.filter((s) => !isVoided(s)) : null
+  const profitArs = valid?.reduce((total, sale) => total + profitIn(sale, 'ARS'), 0)
+  const profitUsd = valid?.reduce((total, sale) => total + profitIn(sale, 'USD'), 0)
 
   return (
     <>
@@ -19,14 +34,40 @@ export function HomePage() {
       <DollarRateCard />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Ventas del mes" value="—" icon={Receipt} />
-        <StatCard label="Ganancia del mes" value="—" icon={DollarSign} />
-        <StatCard label="Equipos disponibles" value={availableCount} icon={Smartphone} />
+        <StatCard
+          label="Ventas del mes"
+          value={valid ? String(valid.length) : '—'}
+          icon={Receipt}
+        />
+        <StatCard
+          label="Ganancia del mes"
+          value={profitArs === undefined ? '—' : formatMoney(profitArs, 'ARS')}
+          detail={profitUsd === undefined ? undefined : `≈ ${formatMoney(profitUsd, 'USD')}`}
+          icon={DollarSign}
+        />
+        <StatCard
+          label="Equipos disponibles"
+          value={available.status === 'ready' ? String(available.data.length) : '—'}
+          icon={Smartphone}
+        />
       </div>
 
       <Card className="mt-6">
-        <h2 className="mb-4 text-base font-semibold">Últimas ventas</h2>
-        <EmptyState message="Todavía no hay ventas registradas." />
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 className="text-base font-semibold">Últimas ventas</h2>
+          <Link to="/ventas" className="text-accent hover:text-accent-hover text-sm font-medium">
+            Ver todas
+          </Link>
+        </div>
+        {recent.status === 'ready' && recent.data.length > 0 ? (
+          <SalesList sales={recent.data.slice(0, RECENT_SALES)} />
+        ) : (
+          <EmptyState
+            message={
+              recent.status === 'loading' ? 'Cargando…' : 'Todavía no hay ventas registradas.'
+            }
+          />
+        )}
       </Card>
     </>
   )

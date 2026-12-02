@@ -4,8 +4,10 @@ import { ApiError } from '../api/client'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Field, INPUT_CLASS } from '../components/Field'
+import { MoneyField } from '../components/MoneyField'
 import { Segmented } from '../components/Segmented'
-import { formatMoney, type Currency } from '../lib/format'
+import { StepIndicator } from '../components/StepIndicator'
+import { formatMoney } from '../lib/format'
 import type { DeviceInput } from './api'
 import {
   estimatedMargin,
@@ -23,10 +25,6 @@ import { ENACOM_IMEI_URL, IMEI_LENGTH } from './imei'
 
 const BRANDS = ['Apple', 'Samsung', 'Motorola', 'Xiaomi', 'Google', 'OPPO', 'TCL']
 const STORAGE_GB = [32, 64, 128, 256, 512, 1024]
-const CURRENCIES = [
-  { value: 'USD', label: 'USD' },
-  { value: 'ARS', label: 'ARS' },
-] as const
 
 interface DeviceFormProps {
   initialValues: DeviceFormValues
@@ -85,7 +83,7 @@ export function DeviceForm({ initialValues, submitLabel, onSubmit }: DeviceFormP
 
   return (
     <form onSubmit={handleSubmit} noValidate className="max-w-xl">
-      <StepIndicator current={step} onSelect={(target) => target < step && setStep(target)} />
+      <StepIndicator titles={STEPS.map((s) => s.title)} current={step} onSelect={setStep} />
 
       <Card className="mt-6">
         <h2 className="mb-6 text-lg font-semibold">{STEPS[step].title}</h2>
@@ -123,45 +121,6 @@ export function DeviceForm({ initialValues, submitLabel, onSubmit }: DeviceFormP
         </div>
       </Card>
     </form>
-  )
-}
-
-function StepIndicator({
-  current,
-  onSelect,
-}: {
-  current: number
-  onSelect: (step: number) => void
-}) {
-  return (
-    <ol className="grid grid-cols-4 gap-2" aria-label="Pasos">
-      {STEPS.map((step, index) => {
-        const done = index < current
-        return (
-          <li key={step.title}>
-            <button
-              type="button"
-              onClick={() => onSelect(index)}
-              disabled={!done}
-              aria-current={index === current ? 'step' : undefined}
-              className="flex w-full flex-col gap-2 text-left disabled:cursor-default"
-            >
-              <span
-                className={`h-1 rounded-full transition-colors ${
-                  index <= current ? 'bg-accent' : 'bg-line'
-                }`}
-              />
-              <span
-                className={`text-xs font-medium ${index === current ? 'text-fg' : 'text-fg-muted'}`}
-              >
-                <span className="hidden sm:inline">{index + 1}. </span>
-                {step.title}
-              </span>
-            </button>
-          </li>
-        )
-      })}
-    </ol>
   )
 }
 
@@ -327,54 +286,6 @@ function PricesStep({ values, errors, set }: StepProps) {
         </p>
       )}
     </div>
-  )
-}
-
-interface MoneyFieldProps {
-  label: string
-  amount: string
-  currency: Currency
-  error?: string
-  onAmount: (value: string) => void
-  onCurrency: (value: Currency) => void
-  autoFocus?: boolean
-}
-
-function MoneyField({
-  label,
-  amount,
-  currency,
-  error,
-  onAmount,
-  onCurrency,
-  autoFocus,
-}: MoneyFieldProps) {
-  return (
-    <Field label={label} error={error}>
-      {({ id, describedBy }) => (
-        <div className="flex gap-2">
-          <input
-            id={id}
-            value={amount}
-            onChange={(e) => onAmount(e.target.value)}
-            aria-invalid={!!error}
-            aria-describedby={describedBy}
-            inputMode="decimal"
-            placeholder="0,00"
-            autoComplete="off"
-            autoFocus={autoFocus}
-            className={`${INPUT_CLASS} tabular-nums`}
-          />
-          <Segmented
-            label={`Moneda de ${label.toLowerCase()}`}
-            options={CURRENCIES}
-            value={currency}
-            onChange={onCurrency}
-            className="shrink-0 flex-nowrap"
-          />
-        </div>
-      )}
-    </Field>
   )
 }
 

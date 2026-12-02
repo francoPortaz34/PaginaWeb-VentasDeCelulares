@@ -1,0 +1,61 @@
+import { getJson, postJson } from '../api/client'
+import type { CustomerInput } from '../customers/api'
+import type { Currency } from '../lib/format'
+
+export type PaymentMethod = 'cash' | 'transfer' | 'mercado_pago' | 'card'
+
+export interface SaleInput {
+  device_id: string
+  customer: CustomerInput
+  sold_on: string
+  price: string
+  currency: Currency
+  payment_method: PaymentMethod
+  installments: number | null
+  warranty_months: number | null
+  notes: string | null
+}
+
+export interface Sale {
+  id: string
+  sold_on: string
+  price: string
+  currency: Currency
+  cost: string
+  cost_currency: Currency
+  exchange_rate: string
+  payment_method: PaymentMethod
+  installments: number | null
+  warranty_months: number | null
+  notes: string | null
+  voided_at: string | null
+  void_reason: string | null
+  /** Ganancia en la moneda de la venta. */
+  profit: string
+  device: {
+    id: string
+    brand: string
+    model: string
+    storage_gb: number
+    color: string | null
+    imei: string
+  }
+  customer: { id: string; full_name: string; document_id: string }
+}
+
+export interface SaleFilters {
+  q?: string
+  since?: string
+  until?: string
+}
+
+export function listSales(filters: SaleFilters = {}): Promise<Sale[]> {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
+  return getJson(`/sales?${params}`)
+}
+
+export const getSale = (id: string) => getJson<Sale>(`/sales/${id}`)
+export const registerSale = (data: SaleInput) => postJson<Sale>('/sales', data)
+export const voidSale = (id: string, reason: string | null) =>
+  postJson<Sale>(`/sales/${id}/void`, { reason })
