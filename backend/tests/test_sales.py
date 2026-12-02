@@ -1,0 +1,187 @@
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+from app.exchange_rates import repository as rates
+from app.exchange_rates.models import BCRA, DailyRate
+from app.types import convert
+from tests.test_devices import OTHER_VALID_IMEI, device_payload
+
+CUSTOMER = {
+    "full_name": "Ana Pérez",
+    "document_id": "30.123.456",
+    "email": "Ana@Example.com",
+    "phone": "11 5555-0000",
+}
+
+
+@pytest.fixture
+def rate(db):
+    """Cotización del viernes 27/11: vale también para el fin de semana."""
+    rates.save_rates(db, BCRA, [DailyRate(date(2026, 11, 27), Decimal("1600"))])
+
+
+@pytest.fixture
+def device(api):
+    """Equipo disponible: costo USD 400, precio USD 550."""
+    return api.post("/api/devices", json=device_payload()).json()
+
+
+def sale_payload(device_id, **overrides):
+    return {
+        "device_id": device_id,
+        "customer": CUSTOMER,
+        "sold_on": "2026-11-29",
+        "price": "530",
+        "currency": "USD",
+        "payment_method": "cash",
+        **overrides,
+    }
+
+
+@pytest.mark.parametrize(
+    ("amount", "source", "target", "expected"),
+    [
+        ("100", "USD", "ARS", "160000.00"),
+        ("160000", "ARS", "USD", "100.00"),
+        ("1000", "ARS", "USD", "0.63"),
+        ("50", "USD", "USD", "50"),
+    ],
+)
+def test_convert(amount, source, target, expected):
+    assert convert(Decimal(amount), source, target, Decimal("1600")) == Decimal(expected)
+
+
+def test_register_sale(api, rate, device):
+    response = api.post("/api/sales", json=sale_payload(device["id"], warranty_months=3))
+
+    assert response.status_code == 201
+    sale = response.json()
+    assert sale["profit"] == "130.00"
+    assert sale["exchange_rate"] == "1600.0000"
+    assert sale["warranty_months"] == 3
+    assert sale["customer"]["document_id"] == "30123456"
+    assert sale["device"]["imei"] == device["imei"]
+    assert api.get(f"/api/devices/{device['id']}").json()["status"] == "sold"
+
+
+def test_profit_in_pesos_converts_the_cost(api, rate, device):
+    sale = api.post(
+        "/api/sales", json=sale_payload(device["id"], price="900000", currency="ARS")
+    ).json()
+
+    # 900.000 - 400 USD x 1.600
+    assert sale["profit"] == "260000.00"
+
+
+def test_sale_without_warranty(api, rate, device):
+    sale = api.post("/api/sales", json=sale_payload(device["id"])).json()
+
+    assert sale["warranty_months"] is None
+
+
+def test_cannot_sell_the_same_device_twice(api, rate, device):
+    api.post("/api/sales", json=sale_payload(device["id"]))
+
+    response = api.post("/api/sales", json=sale_payload(device["id"]))
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "El equipo no está disponible para la venta"
+
+
+def test_requires_an_exchange_rate(api, device):
+    response = api.post("/api/sales", json=sale_payload(device["id"]))
+
+    assert response.status_code == 422
+    assert "cotización" in response.json()["detail"]
+    assert api.get(f"/api/devices/{device['id']}").json()["status"] == "available"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"payment_method": "card"},
+        {"payment_method": "cash", "installments": 3},
+        {"customer": {**CUSTOMER, "document_id": "123"}},
+        {"customer": {**CUSTOMER, "email": "sin-arroba"}},
+        {"customer": {**CUSTOMER, "phone": ""}},
+        {"warranty_months": 0},
+    ],
+)
+def test_rejects_invalid_sale(api, rate, device, overrides):
+    assert api.post("/api/sales", json=sale_payload(device["id"], **overrides)).status_code == 422
+
+
+def test_card_sale_with_installments(api, rate, device):
+    response = api.post(
+        "/api/sales", json=sale_payload(device["id"], payment_method="card", installments=6)
+    )
+
+    assert response.json()["installments"] == 6
+
+
+def test_reuses_and_updates_the_customer_by_document(api, rate, device):
+    other = api.post("/api/devices", json=device_payload(imei=OTHER_VALID_IMEI)).json()
+    api.post("/api/sales", json=sale_payload(device["id"]))
+    new_phone = {**CUSTOMER, "phone": "11 4444-0000"}
+    api.post("/api/sales", json=sale_payload(other["id"], customer=new_phone))
+
+    customers = api.get("/api/customers").json()
+
+    assert len(customers) == 1
+    assert customers[0]["phone"] == "11 4444-0000"
+    assert customers[0]["email"] == "ana@example.com"
+    assert customers[0]["purchases"] == 2
+
+
+def test_void_sale_returns_the_device_to_stock(api, rate, device):
+    sale = api.post("/api/sales", json=sale_payload(device["id"])).json()
+
+    voided = api.post(f"/api/sales/{sale['id']}/void", json={"reason": "Devolución"})
+
+    assert voided.status_code == 200
+    assert voided.json()["void_reason"] == "Devolución"
+    assert voided.json()["voided_at"] is not None
+    assert api.get(f"/api/devices/{device['id']}").json()["status"] == "available"
+    assert api.get("/api/customers").json()[0]["purchases"] == 0
+    assert api.post(f"/api/sales/{sale['id']}/void", json={}).status_code == 409
+
+
+def test_device_can_be_sold_again_after_voiding(api, rate, device):
+    sale = api.post("/api/sales", json=sale_payload(device["id"])).json()
+    api.post(f"/api/sales/{sale['id']}/void", json={})
+
+    assert api.post("/api/sales", json=sale_payload(device["id"])).status_code == 201
+
+
+def test_void_unknown_sale_returns_404(api):
+    missing = "00000000-0000-4000-8000-00000000ffff"
+
+    assert api.post(f"/api/sales/{missing}/void", json={}).status_code == 404
+
+
+def test_list_and_search_sales(api, rate, device):
+    api.post("/api/sales", json=sale_payload(device["id"]))
+
+    def count(**params):
+        return len(api.get("/api/sales", params=params).json())
+
+    assert count() == 1
+    assert count(q="ana") == 1
+    assert count(q="30123") == 1
+    assert count(q="iphone") == 1
+    assert count(q="samsung") == 0
+    assert count(since="2026-11-30") == 0
+    assert count(until="2026-11-29") == 1
+
+
+def test_customer_detail_and_history(api, rate, device):
+    api.post("/api/sales", json=sale_payload(device["id"]))
+    customer = api.get("/api/customers").json()[0]
+
+    assert api.get(f"/api/customers/{customer['id']}").json()["purchases"] == 1
+    assert api.get("/api/customers/by-document/30123456").json()["full_name"] == "Ana Pérez"
+    assert api.get("/api/customers/by-document/99999999").status_code == 404
+    history = api.get(f"/api/customers/{customer['id']}/sales").json()
+    assert [s["device"]["imei"] for s in history] == [device["imei"]]

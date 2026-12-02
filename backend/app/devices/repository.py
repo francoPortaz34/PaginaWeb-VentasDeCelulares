@@ -10,6 +10,7 @@ from uuid import UUID
 import psycopg
 from psycopg.rows import class_row
 
+from app.db import escape_like
 from app.devices.models import DeviceIn, DeviceOut, DeviceStatus
 
 COLUMNS = (
@@ -17,10 +18,6 @@ COLUMNS = (
     " received_on, supplier, notes, status"
 )
 WRITABLE = list(DeviceIn.model_fields)
-
-
-def _escape_like(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def list_devices(
@@ -40,7 +37,7 @@ def list_devices(
             " OR (brand || ' ' || model) ILIKE %(contains)s"
             " OR supplier ILIKE %(contains)s)"
         )
-        escaped = _escape_like(search)
+        escaped = escape_like(search)
         params |= {"prefix": f"{escaped}%", "contains": f"%{escaped}%"}
     sql += " ORDER BY created_at DESC, id"
 

@@ -1,21 +1,12 @@
 from datetime import date
-from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from app.devices.imei import is_valid_imei
-
-Currency = Literal["ARS", "USD"]
-Money = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
-RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
-OptionalText = Annotated[
-    str | None,
-    StringConstraints(strip_whitespace=True, max_length=500),
-    AfterValidator(lambda value: value or None),  # "" o solo espacios se guarda como NULL
-]
+from app.types import Currency, Money, OptionalText, RequiredText
 
 
 def _check_imei(value: str) -> str:

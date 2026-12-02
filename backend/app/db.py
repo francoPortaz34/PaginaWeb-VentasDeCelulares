@@ -14,3 +14,8 @@ def get_connection(request: Request) -> Iterator[psycopg.Connection]:
     pool: ConnectionPool = request.app.state.pool
     with pool.connection() as conn:
         yield conn
+
+
+def escape_like(text: str) -> str:
+    """Escapa los comodines de LIKE para buscar el texto tal cual lo escribió el usuario."""
+    return text.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")

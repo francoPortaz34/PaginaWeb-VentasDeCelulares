@@ -1,4 +1,5 @@
 from collections.abc import Iterable
+from datetime import date
 
 import psycopg
 
@@ -20,5 +21,15 @@ def latest_rate(conn: psycopg.Connection, source: str) -> DailyRate | None:
         "SELECT rate_date, rate FROM exchange_rates WHERE source = %s"
         " ORDER BY rate_date DESC LIMIT 1",
         (source,),
+    ).fetchone()
+    return DailyRate(*row) if row else None
+
+
+def rate_on(conn: psycopg.Connection, source: str, day: date) -> DailyRate | None:
+    """Cotización vigente en `day`: la del mismo día o la última anterior (fines de semana)."""
+    row = conn.execute(
+        "SELECT rate_date, rate FROM exchange_rates WHERE source = %s AND rate_date <= %s"
+        " ORDER BY rate_date DESC LIMIT 1",
+        (source, day),
     ).fetchone()
     return DailyRate(*row) if row else None

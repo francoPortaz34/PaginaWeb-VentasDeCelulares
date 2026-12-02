@@ -2,14 +2,11 @@ import uuid
 
 import pytest
 from fastapi import HTTPException
-from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.devices.imei import is_valid_imei
-from app.main import create_app
 from app.seed import DEVICES, seed
-from app.tenancy import get_current_business_id, get_tenant_connection
-from tests.test_row_level_security import as_api
+from app.tenancy import get_current_business_id
 from tests.test_schema import create_business, create_device
 
 VALID_IMEI = "356938035643809"
@@ -32,21 +29,6 @@ def device_payload(**overrides):
         "notes": "",
         **overrides,
     }
-
-
-@pytest.fixture
-def business(db):
-    return create_business(db, "Mío")
-
-
-@pytest.fixture
-def api(db, business, tmp_path):
-    """API de equipos actuando como el negocio `business`, con el rol sujeto a RLS."""
-    as_api(db, business_id=business)
-    app = create_app(Settings(frontend_dist=tmp_path))
-    app.dependency_overrides[get_current_business_id] = lambda: business
-    app.dependency_overrides[get_tenant_connection] = lambda: db
-    return TestClient(app)
 
 
 @pytest.mark.parametrize(

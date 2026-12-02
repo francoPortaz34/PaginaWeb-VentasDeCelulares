@@ -2,15 +2,13 @@ from typing import Annotated
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.devices import repository
 from app.devices.models import DeviceIn, DeviceOut, DeviceStatus
-from app.tenancy import TenantConnection, get_current_business_id
+from app.tenancy import BusinessId, TenantConnection
 
 router = APIRouter(prefix="/devices", tags=["devices"])
-
-BusinessId = Annotated[UUID, Depends(get_current_business_id)]
 
 DUPLICATE_IMEI = "Ya existe un equipo con ese IMEI"
 NOT_FOUND = "Equipo no encontrado"

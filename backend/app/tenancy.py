@@ -34,3 +34,4 @@ def get_tenant_connection(
 
 
 TenantConnection = Annotated[psycopg.Connection, Depends(get_tenant_connection)]
+BusinessId = Annotated[UUID, Depends(get_current_business_id)]
