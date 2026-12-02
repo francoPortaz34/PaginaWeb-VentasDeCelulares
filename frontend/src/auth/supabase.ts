@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { passwordLinkRedirect } from './redirect'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -8,6 +9,10 @@ if (!url || !key) {
     'Faltan VITE_SUPABASE_URL o VITE_SUPABASE_PUBLISHABLE_KEY (ver frontend/.env.example)',
   )
 }
+
+// Antes de crear el cliente (que lee la sesión del enlace) y el router.
+const redirect = passwordLinkRedirect(window.location.pathname, window.location.hash)
+if (redirect) window.history.replaceState(null, '', redirect)
 
 /**
  * Cliente de Supabase Auth. Solo se usa para la sesión (ingresar, recuperar y
