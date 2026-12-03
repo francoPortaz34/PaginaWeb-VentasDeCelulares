@@ -1,4 +1,5 @@
-import { isExpenseVoided, type Expense } from '../expenses/api'
+import type { Expense } from '../expenses/api'
+import { isExpenseVoided } from '../expenses/format'
 import type { Currency } from '../lib/format'
 import type { Sale } from '../sales/api'
 import { convert, isVoided, profitIn } from '../sales/format'

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { formatIsoDate, formatMoney } from '../lib/format'
-import { isExpenseVoided, type Expense } from './api'
+import type { Expense } from './api'
+import { isExpenseVoided } from './format'
 
 function Amount({ expense }: { expense: Expense }) {
   if (isExpenseVoided(expense)) {

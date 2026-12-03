@@ -6,14 +6,9 @@ import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
-import {
-  getExpense,
-  isExpenseVoided,
-  updateExpense,
-  voidExpense,
-  type Expense,
-} from '../expenses/api'
+import { getExpense, updateExpense, voidExpense, type Expense } from '../expenses/api'
 import { ExpenseForm } from '../expenses/ExpenseForm'
+import { isExpenseVoided } from '../expenses/format'
 import { valuesFromExpense } from '../expenses/form'
 import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'

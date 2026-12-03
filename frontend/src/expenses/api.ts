@@ -35,5 +35,3 @@ export const updateExpense = (id: string, data: ExpenseInput) =>
   putJson<Expense>(`/expenses/${id}`, data)
 export const voidExpense = (id: string, reason: string | null) =>
   postJson<Expense>(`/expenses/${id}/void`, { reason })
-
-export const isExpenseVoided = (expense: Expense) => expense.voided_at !== null
