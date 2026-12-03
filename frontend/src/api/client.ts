@@ -19,7 +19,7 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, detail ?? `La API respondió ${response.status}`)
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
   const token = await accessToken()
   const response = await fetch(`/api${path}`, {
     method,
@@ -33,11 +33,20 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   // La API ya no acepta la sesión (vencida o revocada): se vuelve al ingreso.
   if (response.status === 401 && token) await supabase.auth.signOut()
   if (!response.ok) throw await toApiError(response)
-  return response.json() as Promise<T>
+  return response
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  return (await send(method, path, body)).json() as Promise<T>
 }
 
 export function getJson<T>(path: string): Promise<T> {
   return request<T>('GET', path)
+}
+
+/** Archivo (por ejemplo, un PDF) con la sesión del usuario. */
+export async function getBlob(path: string): Promise<Blob> {
+  return (await send('GET', path)).blob()
 }
 
 export function postJson<T>(path: string, body?: unknown): Promise<T> {

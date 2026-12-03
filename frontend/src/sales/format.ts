@@ -26,4 +26,7 @@ export function profitIn(sale: Sale, currency: Currency): number {
   return convert(Number(sale.profit), sale.currency, currency, Number(sale.exchange_rate))
 }
 
+/** "Nº 0042" */
+export const formatSaleNumber = (n: number) => `Nº ${String(n).padStart(4, '0')}`
+
 export const isVoided = (sale: Sale) => sale.voided_at !== null

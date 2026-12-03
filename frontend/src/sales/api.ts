@@ -1,4 +1,4 @@
-import { getJson, postJson } from '../api/client'
+import { getBlob, getJson, postJson } from '../api/client'
 import type { CustomerInput } from '../customers/api'
 import type { Currency } from '../lib/format'
 
@@ -20,6 +20,8 @@ export interface SaleInput {
 
 export interface Sale {
   id: string
+  /** Correlativo por negocio: 1, 2, 3... */
+  number: number
   sold_on: string
   price: string
   currency: Currency
@@ -59,5 +61,6 @@ export function listSales(filters: SaleFilters = {}): Promise<Sale[]> {
 
 export const getSale = (id: string) => getJson<Sale>(`/sales/${id}`)
 export const registerSale = (data: SaleInput) => postJson<Sale>('/sales', data)
+export const getReceipt = (id: string) => getBlob(`/sales/${id}/receipt.pdf`)
 export const voidSale = (id: string, reason: string | null) =>
   postJson<Sale>(`/sales/${id}/void`, { reason })

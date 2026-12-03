@@ -10,7 +10,8 @@ import { deviceSpecs } from '../devices/format'
 import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { getSale, voidSale, type Sale } from '../sales/api'
-import { isVoided, paymentDescription, profitIn } from '../sales/format'
+import { formatSaleNumber, isVoided, paymentDescription, profitIn } from '../sales/format'
+import { ReceiptActions } from '../sales/ReceiptActions'
 
 export function SaleDetailPage() {
   const { id = '' } = useParams()
@@ -40,8 +41,8 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
   return (
     <div className="max-w-2xl">
       <PageHeader
-        title={`Venta del ${formatIsoDate(sale.sold_on)}`}
-        description={`${sale.device.brand} ${deviceSpecs(sale.device)}`}
+        title={`Venta ${formatSaleNumber(sale.number)}`}
+        description={`${formatIsoDate(sale.sold_on)} · ${sale.device.brand} ${deviceSpecs(sale.device)}`}
       />
 
       {voided && (
@@ -99,6 +100,8 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
           {sale.notes && <Item label="Notas">{sale.notes}</Item>}
         </dl>
       </Card>
+
+      {!voided && <ReceiptActions sale={sale} />}
 
       {!voided && <VoidSale saleId={sale.id} onVoided={onVoided} />}
     </div>

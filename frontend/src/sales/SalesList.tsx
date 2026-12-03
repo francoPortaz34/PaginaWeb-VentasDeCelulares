@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 import { formatIsoDate, formatMoney, type Currency } from '../lib/format'
 import type { Sale } from './api'
-import { isVoided, paymentDescription, profitIn } from './format'
+import { formatSaleNumber, isVoided, paymentDescription, profitIn } from './format'
 
 interface ListOptions {
   showCustomer: boolean
@@ -51,6 +51,7 @@ function SalesTable({ sales, options }: { sales: Sale[]; options: ListOptions })
       <table className="w-full text-left text-sm">
         <thead className="bg-surface text-fg-muted text-xs tracking-wide uppercase">
           <tr>
+            <th className="px-5 py-3 font-medium">Nº</th>
             <th className="px-5 py-3 font-medium">Fecha</th>
             <th className="px-5 py-3 font-medium">Equipo</th>
             {showCustomer && <th className="px-5 py-3 font-medium">Cliente</th>}
@@ -66,6 +67,9 @@ function SalesTable({ sales, options }: { sales: Sale[]; options: ListOptions })
               onClick={() => navigate(`/ventas/${sale.id}`)}
               className={`hover:bg-surface cursor-pointer transition-colors ${isVoided(sale) ? 'opacity-60' : ''}`}
             >
+              <td className="text-fg-muted px-5 py-4 tabular-nums">
+                {formatSaleNumber(sale.number).slice(3)}
+              </td>
               <td className="text-fg-muted px-5 py-4">{formatIsoDate(sale.sold_on)}</td>
               <td className="px-5 py-4">
                 <Link
@@ -110,7 +114,7 @@ function SalesCards({ sales, options }: { sales: Sale[]; options: ListOptions })
                 </p>
                 <p className="text-fg-muted truncate text-sm">
                   {showCustomer ? `${sale.customer.full_name} · ` : ''}
-                  {formatIsoDate(sale.sold_on)}
+                  {formatIsoDate(sale.sold_on)} · {formatSaleNumber(sale.number)}
                 </p>
               </div>
               <p className="shrink-0 font-semibold tabular-nums">
