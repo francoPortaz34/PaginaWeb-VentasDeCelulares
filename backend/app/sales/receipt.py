@@ -20,11 +20,6 @@ PAYMENT_LABELS = {
     PaymentMethod.CARD: "Tarjeta",
 }
 CURRENCY_SYMBOLS: dict[Currency, str] = {"ARS": "$", "USD": "US$"}
-WARRANTY_TERMS = (
-    "Cubre fallas de fabricación. No cubre golpes, humedad, pantalla rota, "
-    "equipos abiertos o reparados por terceros ni daños por mal uso. "
-    "Para hacerla valer, presentar este comprobante."
-)
 NOT_AN_INVOICE = "Documento no válido como factura."
 
 GOLD = (184, 148, 72)
@@ -147,11 +142,6 @@ def build_receipt(sale: SaleOut, business_name: str) -> bytes:
     if warranty:
         pdf.divider()
         pdf.row("Garantía", warranty, bold=True)
-        pdf.set_x(pdf.MARGIN + 40)
-        pdf.set_font("Helvetica", "", 9)
-        pdf.set_text_color(*MUTED)
-        pdf.multi_cell(pdf.width - 40, 5, WARRANTY_TERMS, align="L", new_x="LMARGIN", new_y="NEXT")
-        pdf.set_text_color(0, 0, 0)
 
     if sale.notes:
         pdf.divider()
