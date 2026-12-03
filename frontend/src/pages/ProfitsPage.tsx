@@ -1,4 +1,5 @@
 import { ChartLine, ChevronLeft, ChevronRight, Percent, Receipt, Wallet } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
@@ -9,6 +10,7 @@ import { Segmented } from '../components/Segmented'
 import { StatCard } from '../components/StatCard'
 import { formatMoney, todayIso, type Currency } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { BalanceCard } from '../profits/BalanceCard'
 import {
   periodLabel,
   periodRange,
@@ -129,12 +131,25 @@ export function ProfitsPage() {
 
       {state.status === 'loading' && <div className="bg-surface h-40 animate-pulse rounded-2xl" />}
       {state.status === 'error' && <EmptyState message="No se pudieron cargar las ganancias." />}
-      {state.status === 'ready' && <ProfitsReport sales={state.data} currency={currency} />}
+      {state.status === 'ready' && (
+        <ProfitsReport sales={state.data} currency={currency}>
+          <BalanceCard range={range} kind={period.kind} currency={currency} />
+        </ProfitsReport>
+      )}
     </>
   )
 }
 
-function ProfitsReport({ sales, currency }: { sales: Sale[]; currency: Currency }) {
+function ProfitsReport({
+  sales,
+  currency,
+  children,
+}: {
+  sales: Sale[]
+  currency: Currency
+  /** Bloque entre los totales y el listado de ventas. */
+  children: ReactNode
+}) {
   const summary = summarize(sales, currency)
 
   return (
@@ -166,6 +181,8 @@ function ProfitsReport({ sales, currency }: { sales: Sale[]; currency: Currency 
           icon={Percent}
         />
       </div>
+
+      <div className="mb-8">{children}</div>
 
       <h2 className="mb-4 text-lg font-semibold">Ventas del período</h2>
       {sales.length === 0 ? (
