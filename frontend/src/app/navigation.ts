@@ -1,4 +1,5 @@
 import {
+  BanknoteArrowDown,
   ChartLine,
   House,
   Receipt,
@@ -19,6 +20,7 @@ const BUSINESS_ITEMS: readonly NavItem[] = [
   { path: '/', label: 'Inicio', icon: House },
   { path: '/stock', label: 'Stock', icon: Smartphone },
   { path: '/ventas', label: 'Ventas', icon: Receipt },
+  { path: '/gastos', label: 'Gastos', icon: BanknoteArrowDown },
   { path: '/ganancias', label: 'Ganancias', icon: ChartLine },
   { path: '/clientes', label: 'Clientes', icon: Users },
 ]

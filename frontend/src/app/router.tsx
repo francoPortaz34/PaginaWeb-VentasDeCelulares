@@ -5,10 +5,13 @@ import { AdminPage } from '../pages/AdminPage'
 import { CustomerDetailPage } from '../pages/CustomerDetailPage'
 import { CustomersPage } from '../pages/CustomersPage'
 import { EditDevicePage } from '../pages/EditDevicePage'
+import { ExpenseDetailPage } from '../pages/ExpenseDetailPage'
+import { ExpensesPage } from '../pages/ExpensesPage'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
 import { HomePage } from '../pages/HomePage'
 import { LoginPage } from '../pages/LoginPage'
 import { NewDevicePage } from '../pages/NewDevicePage'
+import { NewExpensePage } from '../pages/NewExpensePage'
 import { NewSalePage } from '../pages/NewSalePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfitsPage } from '../pages/ProfitsPage'
@@ -36,6 +39,9 @@ export const router = createBrowserRouter([
       { path: 'ventas', element: <SalesPage /> },
       { path: 'ventas/nueva', element: <NewSalePage /> },
       { path: 'ventas/:id', element: <SaleDetailPage /> },
+      { path: 'gastos', element: <ExpensesPage /> },
+      { path: 'gastos/nuevo', element: <NewExpensePage /> },
+      { path: 'gastos/:id', element: <ExpenseDetailPage /> },
       { path: 'ganancias', element: <ProfitsPage /> },
       { path: 'clientes', element: <CustomersPage /> },
       { path: 'clientes/:id', element: <CustomerDetailPage /> },
