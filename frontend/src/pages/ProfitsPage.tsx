@@ -1,9 +1,19 @@
-import { ChartLine, ChevronLeft, ChevronRight, Percent, Receipt, Wallet } from 'lucide-react'
+import {
+  BanknoteArrowDown,
+  ChartLine,
+  ChevronLeft,
+  ChevronRight,
+  Receipt,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
+import { listExpenses, type Expense } from '../expenses/api'
+import { ExpensesList } from '../expenses/ExpensesList'
 import { INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
@@ -60,14 +70,17 @@ function useProfitParams() {
 export function ProfitsPage() {
   const { period, currency, update } = useProfitParams()
   const range = periodRange(period)
-  const { state } = useAsync(() => listSales(range), `${range.since}|${range.until}`)
+  const { state } = useAsync(
+    () => Promise.all([listSales(range), listExpenses(range)]),
+    `${range.since}|${range.until}`,
+  )
   const isCurrent = range.since <= todayIso() && todayIso() <= range.until
 
   return (
     <>
       <PageHeader
         title="Ganancias"
-        description="Calculadas con el dólar oficial del día de cada venta. No incluyen ventas anuladas."
+        description="Ventas menos costo de los equipos y gastos, con el dólar oficial de cada día. No incluyen anulaciones."
       />
 
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -132,7 +145,7 @@ export function ProfitsPage() {
       {state.status === 'loading' && <div className="bg-surface h-40 animate-pulse rounded-2xl" />}
       {state.status === 'error' && <EmptyState message="No se pudieron cargar las ganancias." />}
       {state.status === 'ready' && (
-        <ProfitsReport sales={state.data} currency={currency}>
+        <ProfitsReport sales={state.data[0]} expenses={state.data[1]} currency={currency}>
           <BalanceCard range={range} kind={period.kind} currency={currency} />
         </ProfitsReport>
       )}
@@ -142,33 +155,35 @@ export function ProfitsPage() {
 
 function ProfitsReport({
   sales,
+  expenses,
   currency,
   children,
 }: {
   sales: Sale[]
+  expenses: Expense[]
   currency: Currency
   /** Bloque entre los totales y el listado de ventas. */
   children: ReactNode
 }) {
-  const summary = summarize(sales, currency)
+  const summary = summarize(sales, expenses, currency)
 
   return (
     <>
       <Card className="from-surface to-surface-raised mb-4 bg-linear-to-br">
         <div className="flex items-start justify-between gap-4">
-          <p className="text-fg-muted text-sm font-medium">Ganancia del período</p>
+          <p className="text-fg-muted text-sm font-medium">Ganancia neta del período</p>
           <ChartLine className="text-accent size-5" aria-hidden />
         </div>
         <p
           className={`mt-4 text-4xl font-semibold tracking-tight tabular-nums md:text-5xl ${
-            summary.profit < 0 ? 'text-danger' : 'text-accent'
+            summary.net < 0 ? 'text-danger' : 'text-accent'
           }`}
         >
-          {formatMoney(summary.profit, currency)}
+          {formatMoney(summary.net, currency)}
         </p>
       </Card>
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-3">
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Ventas" value={String(summary.sales)} icon={Receipt} />
         <StatCard
           label="Facturación"
@@ -176,9 +191,15 @@ function ProfitsReport({
           icon={Wallet}
         />
         <StatCard
-          label="Margen sobre costo"
-          value={summary.margin === null ? '—' : `${summary.margin.toFixed(0)}%`}
-          icon={Percent}
+          label="Ganancia bruta"
+          value={formatMoney(summary.profit, currency)}
+          detail={summary.margin === null ? undefined : `${summary.margin.toFixed(0)}% sobre costo`}
+          icon={TrendingUp}
+        />
+        <StatCard
+          label="Gastos"
+          value={formatMoney(summary.expenses, currency)}
+          icon={BanknoteArrowDown}
         />
       </div>
 
@@ -189,6 +210,13 @@ function ProfitsReport({
         <EmptyState message="No hay ventas en este período." />
       ) : (
         <SalesList sales={sales} profitCurrency={currency} />
+      )}
+
+      <h2 className="mt-8 mb-4 text-lg font-semibold">Gastos del período</h2>
+      {expenses.length === 0 ? (
+        <EmptyState message="No hay gastos en este período." />
+      ) : (
+        <ExpensesList expenses={expenses} />
       )}
     </>
   )

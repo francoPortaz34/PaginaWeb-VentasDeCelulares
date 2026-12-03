@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Expense } from '../expenses/api'
 import type { Sale } from '../sales/api'
 import { periodLabel, periodRange, shiftPeriod } from './period'
 import { summarize } from './summary'
@@ -57,6 +58,15 @@ describe('summarize', () => {
       ...overrides,
     }) as Sale
 
+  const expense = (overrides: Partial<Expense>) =>
+    ({
+      amount: '20000.00',
+      currency: 'ARS',
+      exchange_rate: '1000.0000',
+      voided_at: null,
+      ...overrides,
+    }) as Expense
+
   it('suma en la moneda elegida, sin contar anuladas', () => {
     const sales = [
       sale({}),
@@ -64,16 +74,39 @@ describe('summarize', () => {
       sale({ voided_at: '2026-12-02T10:00:00Z' }),
     ]
 
-    expect(summarize(sales, 'USD')).toEqual({
+    expect(summarize(sales, [], 'USD')).toEqual({
       sales: 2,
       revenue: 800,
       profit: 150,
       margin: (150 / 650) * 100,
+      expenses: 0,
+      net: 150,
     })
-    expect(summarize(sales, 'ARS').profit).toBe(150000)
+    expect(summarize(sales, [], 'ARS').profit).toBe(150000)
   })
 
-  it('sin ventas no hay margen', () => {
-    expect(summarize([], 'ARS')).toEqual({ sales: 0, revenue: 0, profit: 0, margin: null })
+  it('descuenta los gastos no anulados de la ganancia neta', () => {
+    const expenses = [
+      expense({}),
+      expense({ amount: '30.00', currency: 'USD' }),
+      expense({ voided_at: '2026-12-02T10:00:00Z' }),
+    ]
+
+    const summary = summarize([sale({})], expenses, 'USD')
+
+    expect(summary.expenses).toBe(50)
+    expect(summary.profit).toBe(100)
+    expect(summary.net).toBe(50)
+  })
+
+  it('sin ventas no hay margen, y los gastos dejan la neta en negativo', () => {
+    expect(summarize([], [expense({})], 'ARS')).toEqual({
+      sales: 0,
+      revenue: 0,
+      profit: 0,
+      margin: null,
+      expenses: 20000,
+      net: -20000,
+    })
   })
 })
