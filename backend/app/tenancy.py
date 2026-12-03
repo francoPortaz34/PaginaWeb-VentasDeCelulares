@@ -62,15 +62,27 @@ def _set_user(conn: psycopg.Connection, user_id: UUID) -> None:
     conn.execute("SELECT set_config('app.user_id', %s, true)", (str(user_id),))
 
 
+# Además fija el negocio para RLS (solo si el usuario es miembro de uno). La base
+# está lejos (~200 ms por viaje): todo se resuelve en un único viaje, ver find_membership.
+MEMBERSHIP_SQL = """
+    SELECT m.business_id, m.display_name, b.name, b.status,
+           set_config('app.business_id', m.business_id::text, true)
+    FROM members m JOIN businesses b ON b.id = m.business_id
+    WHERE m.user_id = %s
+"""
+
+
 def find_membership(conn: psycopg.Connection, user_id: UUID) -> Membership | None:
-    _set_user(conn, user_id)
-    row = conn.execute(
-        "SELECT m.business_id, m.display_name, b.name, b.status"
-        " FROM members m JOIN businesses b ON b.id = m.business_id"
-        " WHERE m.user_id = %s",
-        (user_id,),
-    ).fetchone()
-    return Membership(*row) if row else None
+    """Negocio del usuario. Deja fijados en la transacción el usuario y su negocio.
+
+    Las dos consultas van juntas en un pipeline (un solo viaje a la base); la
+    segunda ya corre con el usuario fijado, que es lo que pide RLS en members.
+    """
+    with conn.pipeline():
+        _set_user(conn, user_id)
+        cursor = conn.execute(MEMBERSHIP_SQL, (user_id,))
+    row = cursor.fetchone()
+    return Membership(*row[:4]) if row else None
 
 
 def get_membership(request: Request, user: CurrentUser) -> Membership | None:
@@ -79,28 +91,32 @@ def get_membership(request: Request, user: CurrentUser) -> Membership | None:
         return find_membership(conn, user.id)
 
 
-def get_current_business_id(
-    membership: Annotated[Membership | None, Depends(get_membership)],
-) -> UUID:
-    """Negocio del usuario. Rechaza usuarios sin negocio y negocios suspendidos."""
-    if membership is None:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, NO_BUSINESS)
-    if membership.is_suspended:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
-    return membership.business_id
+@dataclass(frozen=True)
+class Tenant:
+    conn: psycopg.Connection
+    business_id: UUID
 
 
-def get_tenant_connection(
-    request: Request,
-    user: CurrentUser,
-    business_id: Annotated[UUID, Depends(get_current_business_id)],
-) -> Iterator[psycopg.Connection]:
-    """Conexión en una transacción con el usuario y su negocio fijados para RLS."""
+def get_tenant(request: Request, user: CurrentUser) -> Iterator[Tenant]:
+    """Una sola conexión por request: en una transacción, con el usuario y su negocio
+    fijados para RLS. Rechaza usuarios sin negocio y negocios suspendidos."""
     pool: ConnectionPool = request.app.state.pool
     with pool.connection() as conn:
-        _set_user(conn, user.id)
-        conn.execute("SELECT set_config('app.business_id', %s, true)", (str(business_id),))
-        yield conn
+        membership = find_membership(conn, user.id)
+        if membership is None:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, NO_BUSINESS)
+        if membership.is_suspended:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
+        yield Tenant(conn, membership.business_id)
+
+
+def get_current_business_id(tenant: Annotated[Tenant, Depends(get_tenant)]) -> UUID:
+    return tenant.business_id
+
+
+def get_tenant_connection(tenant: Annotated[Tenant, Depends(get_tenant)]) -> psycopg.Connection:
+    """Conexión de la transacción del request (FastAPI resuelve get_tenant una sola vez)."""
+    return tenant.conn
 
 
 def get_admin_connection(
