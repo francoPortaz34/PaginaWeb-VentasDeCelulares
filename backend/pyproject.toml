@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "email-validator>=2.4.0",
     "fastapi>=0.115",
+    "fpdf2>=2.9.0",
     "httpx>=0.29.0",
     "psycopg-pool>=3.3.3",
     "psycopg[binary]>=3.3.9",
@@ -15,6 +16,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pypdf>=7.2.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]

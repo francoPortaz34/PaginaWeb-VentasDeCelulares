@@ -2,10 +2,11 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from app.sales import repository, service
 from app.sales.models import SaleIn, SaleOut, VoidIn
+from app.sales.receipt import build_receipt
 from app.tenancy import BusinessId, TenantConnection
 
 router = APIRouter(prefix="/sales", tags=["sales"])
@@ -48,6 +49,23 @@ def get_sale(sale_id: UUID, conn: TenantConnection, business_id: BusinessId) -> 
     if sale is None:
         raise _http_error(service.SaleNotFound())
     return sale
+
+
+@router.get("/{sale_id}/receipt.pdf", response_class=Response)
+def get_receipt(sale_id: UUID, conn: TenantConnection, business_id: BusinessId) -> Response:
+    """Comprobante en PDF para el cliente. Las ventas anuladas no tienen comprobante."""
+    sale = repository.get_sale(conn, business_id, sale_id)
+    if sale is None:
+        raise _http_error(service.SaleNotFound())
+    if sale.voided_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "La venta está anulada")
+    pdf = build_receipt(sale, repository.business_name(conn, business_id))
+    filename = f"comprobante-{sale.number:04d}.pdf"
+    return Response(
+        pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

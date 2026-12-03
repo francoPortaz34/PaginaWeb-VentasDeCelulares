@@ -120,3 +120,7 @@ def mark_voided(
         (reason, business_id, sale_id),
     ).fetchone()
     return row[0] if row else None
+
+
+def business_name(conn: psycopg.Connection, business_id: UUID) -> str:
+    return conn.execute("SELECT name FROM businesses WHERE id = %s", (business_id,)).fetchone()[0]
