@@ -10,7 +10,7 @@ from app.devices.models import DeviceOut
 from app.sales.models import SaleIn, SaleOut
 
 SELECT_SQL = """
-    SELECT s.id, s.sold_on, s.price, s.currency, s.cost, s.cost_currency, s.exchange_rate,
+    SELECT s.id, s.number, s.sold_on, s.price, s.currency, s.cost, s.cost_currency, s.exchange_rate,
            s.payment_method, s.installments, nullif(s.warranty_months, 0) AS warranty_months,
            s.notes, s.voided_at, s.void_reason,
            d.id AS device_id, d.brand, d.model, d.storage_gb, d.color, d.imei,

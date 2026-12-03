@@ -83,3 +83,38 @@ def test_non_card_sale_rejects_installments(db):
     device, customer = create_device(db, business), create_customer(db, business)
     with pytest.raises(psycopg.errors.CheckViolation):
         create_sale(db, business, device, customer, payment="cash", installments=3)
+
+
+def test_sale_numbers_are_independent_per_business(db):
+    numbers = []
+    for name in ("A", "B"):
+        business = create_business(db, name)
+        create_sale(db, business, create_device(db, business), create_customer(db, business))
+        numbers.append(
+            db.execute("SELECT number FROM sales WHERE business_id = %s", (business,)).fetchone()[0]
+        )
+
+    assert numbers == [1, 1]
+
+
+def test_existing_sales_are_numbered_by_date(empty_database_url, tmp_path):
+    import shutil
+
+    from app.migrate import MIGRATIONS_DIR, migrate
+
+    for file in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        if file.stem < "0007":
+            shutil.copy(file, tmp_path)
+    migrate(empty_database_url, tmp_path)
+
+    with psycopg.connect(empty_database_url, autocommit=True) as db:
+        business = create_business(db)
+        customer = create_customer(db, business)
+        for imei, day in [(IMEI, "2026-12-02"), ("490154203237518", "2026-11-30")]:
+            create_sale(db, business, create_device(db, business, imei), customer)
+            db.execute("UPDATE sales SET sold_on = %s WHERE sold_on = current_date", (day,))
+
+        migrate(empty_database_url)
+
+        rows = db.execute("SELECT sold_on::text, number FROM sales ORDER BY number").fetchall()
+        assert rows == [("2026-11-30", 1), ("2026-12-02", 2)]

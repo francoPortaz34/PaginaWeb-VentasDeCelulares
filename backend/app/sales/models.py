@@ -67,6 +67,7 @@ class SaleCustomer(BaseModel):
 
 class SaleOut(BaseModel):
     id: UUID
+    number: int
     sold_on: date
     price: Decimal
     currency: Currency

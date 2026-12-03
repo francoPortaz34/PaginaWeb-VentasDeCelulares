@@ -187,3 +187,14 @@ def test_customer_search_detail_and_history(api, rate, device):
     assert api.get("/api/customers", params={"q": "zzz"}).json() == []
     history = api.get(f"/api/customers/{customer['id']}/sales").json()
     assert [s["device"]["imei"] for s in history] == [device["imei"]]
+
+
+def test_sales_are_numbered_per_business(api, rate, device):
+    other = api.post("/api/devices", json=device_payload(imei=OTHER_VALID_IMEI)).json()
+
+    first = api.post("/api/sales", json=sale_payload(device["id"])).json()
+    api.post(f"/api/sales/{first['id']}/void", json={})
+    second = api.post("/api/sales", json=sale_payload(other["id"])).json()
+
+    # La anulada conserva su número y no se reutiliza.
+    assert (first["number"], second["number"]) == (1, 2)
