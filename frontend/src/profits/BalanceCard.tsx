@@ -20,6 +20,7 @@ export function BalanceCard({ range, kind, currency }: BalanceCardProps) {
   const { state } = useAsync(
     () => getBalance(range, currency),
     `${range.since}|${range.until}|${currency}`,
+    'balance',
   )
   const [showTable, setShowTable] = useState(false)
 

@@ -73,6 +73,7 @@ export function ProfitsPage() {
   const { state } = useAsync(
     () => Promise.all([listSales(range), listExpenses(range)]),
     `${range.since}|${range.until}`,
+    'ganancias',
   )
   const isCurrent = range.since <= todayIso() && todayIso() <= range.until
 

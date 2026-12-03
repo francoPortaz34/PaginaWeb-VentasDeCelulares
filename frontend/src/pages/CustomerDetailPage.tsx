@@ -10,7 +10,11 @@ import { SalesList } from '../sales/SalesList'
 
 export function CustomerDetailPage() {
   const { id = '' } = useParams()
-  const { state } = useAsync(() => Promise.all([getCustomer(id), getCustomerSales(id)]), id)
+  const { state } = useAsync(
+    () => Promise.all([getCustomer(id), getCustomerSales(id)]),
+    id,
+    'cliente',
+  )
 
   return (
     <>

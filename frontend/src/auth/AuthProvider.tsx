@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getJson } from '../api/client'
 import { AuthContext, type AuthState, type Me, type SignOutReason } from './context'
+import { clearCache } from '../lib/queryCache'
 import { isIdle, markActivity } from './idle'
 import { supabase } from './supabase'
 
@@ -32,6 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       if (next) markActivity()
+      // Al salir no debe quedar nada del usuario anterior.
+      else clearCache()
       setSession(next)
     })
     return () => data.subscription.unsubscribe()

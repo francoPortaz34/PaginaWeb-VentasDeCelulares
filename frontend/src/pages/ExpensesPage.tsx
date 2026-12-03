@@ -22,7 +22,7 @@ export function ExpensesPage() {
     return () => clearTimeout(timer)
   }, [search, setParams])
 
-  const { state } = useAsync(() => listExpenses({ q: query || undefined }), query)
+  const { state } = useAsync(() => listExpenses({ q: query || undefined }), query, 'gastos')
 
   return (
     <>

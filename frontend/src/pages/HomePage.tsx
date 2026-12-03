@@ -19,9 +19,17 @@ const startOfMonth = () => `${todayIso().slice(0, 7)}-01`
 
 export function HomePage() {
   // Con el volumen de un local alcanza con traer las listas; si crece, va un endpoint de resumen.
-  const { state: available } = useAsync(() => listDevices({ status: 'available' }), 'available')
-  const { state: monthSales } = useAsync(() => listSales({ since: startOfMonth() }), 'month')
-  const { state: recent } = useAsync(() => listSales(), 'recent')
+  const { state: available } = useAsync(
+    () => listDevices({ status: 'available' }),
+    'available',
+    'inicio-disponibles',
+  )
+  const { state: monthSales } = useAsync(
+    () => listSales({ since: startOfMonth() }),
+    startOfMonth(),
+    'inicio-ventas-mes',
+  )
+  const { state: recent } = useAsync(() => listSales(), 'recent', 'inicio-recientes')
 
   const valid = monthSales.status === 'ready' ? monthSales.data.filter((s) => !isVoided(s)) : null
   const profitArs = valid?.reduce((total, sale) => total + profitIn(sale, 'ARS'), 0)

@@ -20,7 +20,7 @@ export function CustomersPage() {
     return () => clearTimeout(timer)
   }, [search, setParams])
 
-  const { state } = useAsync(() => listCustomers(query || undefined), query)
+  const { state } = useAsync(() => listCustomers(query || undefined), query, 'clientes')
 
   return (
     <>

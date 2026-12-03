@@ -15,7 +15,7 @@ import { ReceiptActions } from '../sales/ReceiptActions'
 
 export function SaleDetailPage() {
   const { id = '' } = useParams()
-  const { state, reload } = useAsync(() => getSale(id), id)
+  const { state, reload } = useAsync(() => getSale(id), id, 'venta')
 
   return (
     <>

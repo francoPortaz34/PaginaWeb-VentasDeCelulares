@@ -22,7 +22,7 @@ export function SalesPage() {
     return () => clearTimeout(timer)
   }, [search, setParams])
 
-  const { state } = useAsync(() => listSales({ q: query || undefined }), query)
+  const { state } = useAsync(() => listSales({ q: query || undefined }), query, 'ventas')
 
   return (
     <>

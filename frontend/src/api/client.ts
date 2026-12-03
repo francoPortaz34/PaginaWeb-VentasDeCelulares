@@ -1,4 +1,5 @@
 import { accessToken, supabase } from '../auth/supabase'
+import { clearCache } from '../lib/queryCache'
 
 export class ApiError extends Error {
   readonly status: number
@@ -33,6 +34,8 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   // La API ya no acepta la sesión (vencida o revocada): se vuelve al ingreso.
   if (response.status === 401 && token) await supabase.auth.signOut()
   if (!response.ok) throw await toApiError(response)
+  // Un cambio deja desactualizado lo que se leyó antes.
+  if (method !== 'GET') clearCache()
   return response
 }
 

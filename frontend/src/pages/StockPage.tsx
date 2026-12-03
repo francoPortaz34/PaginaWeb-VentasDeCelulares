@@ -55,6 +55,7 @@ export function StockPage() {
   const { state } = useAsync(
     () => listDevices({ status: status === 'all' ? undefined : status, q: query || undefined }),
     `${status}|${query}`,
+    'stock',
   )
 
   return (
