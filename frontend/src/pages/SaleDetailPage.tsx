@@ -47,7 +47,7 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
       {voided && (
         <p className="border-danger/30 bg-danger/5 text-danger mb-6 rounded-xl border px-4 py-3 text-sm">
           Venta anulada el {new Date(sale.voided_at!).toLocaleDateString('es-AR')}
-          {sale.void_reason ? `: ${sale.void_reason}` : '.'} No cuenta en las ganancias.
+          {sale.void_reason ? `: ${sale.void_reason}.` : '.'} No cuenta en las ganancias.
         </p>
       )}
 

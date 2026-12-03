@@ -69,7 +69,7 @@ function VoidedExpense({ expense }: { expense: Expense }) {
       />
       <p className="border-danger/30 bg-danger/5 text-danger mb-6 rounded-xl border px-4 py-3 text-sm">
         Gasto anulado el {new Date(expense.voided_at!).toLocaleDateString('es-AR')}
-        {expense.void_reason ? `: ${expense.void_reason}` : '.'} No se descuenta de las ganancias.
+        {expense.void_reason ? `: ${expense.void_reason}.` : '.'} No se descuenta de las ganancias.
       </p>
       <Card>
         <p className="text-fg-muted text-sm">Monto</p>
