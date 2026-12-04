@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router'
 import { PageHeader } from '../components/PageHeader'
 import { getDevice, type Device } from '../devices/api'
+import { isSellable } from '../devices/format'
 import { useAsync } from '../lib/useAsync'
 import { registerSale } from '../sales/api'
 import { emptySaleValues } from '../sales/form'
@@ -20,7 +21,7 @@ export function NewSalePage() {
   }
 
   const preselected =
-    state.status === 'ready' && state.data?.status === 'available' ? state.data : null
+    state.status === 'ready' && state.data && isSellable(state.data) ? state.data : null
 
   return (
     <>

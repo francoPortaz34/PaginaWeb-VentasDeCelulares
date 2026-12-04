@@ -278,7 +278,8 @@ function PricesStep({ values, errors, set }: StepProps) {
         autoFocus
       />
       <MoneyField
-        label="Precio de venta"
+        label="Precio de venta (opcional)"
+        hint="Sin precio, el equipo queda en stock pero no se puede vender hasta que se lo cargues."
         amount={values.price}
         currency={values.price_currency}
         error={errors.price}

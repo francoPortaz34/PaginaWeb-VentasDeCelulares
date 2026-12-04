@@ -14,8 +14,9 @@ export interface DeviceInput {
   imei: string
   cost: string
   cost_currency: Currency
-  price: string
-  price_currency: Currency
+  /** Sin precio, el equipo está en stock pero no se puede vender. */
+  price: string | null
+  price_currency: Currency | null
   received_on: string
   supplier: string | null
   notes: string | null

@@ -1,9 +1,9 @@
 from datetime import date
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Self
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
 
 from app.devices.imei import is_valid_imei
 from app.types import Currency, Money, OptionalText, RequiredText
@@ -35,11 +35,20 @@ class DeviceIn(BaseModel):
     imei: Imei
     cost: Money
     cost_currency: Currency
-    price: Money
-    price_currency: Currency
+    # Sin precio, el equipo queda en stock pero no se puede vender.
+    price: Money | None = None
+    price_currency: Currency | None = None
     received_on: date
     supplier: OptionalText = None
     notes: OptionalText = None
+
+    @model_validator(mode="after")
+    def _price_with_currency(self) -> Self:
+        if self.price is None:
+            self.price_currency = None
+        elif self.price_currency is None:
+            raise ValueError("Indicá la moneda del precio")
+        return self
 
 
 class DeviceOut(DeviceIn):

@@ -6,7 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { getDevice, restoreDevice, retireDevice, updateDevice, type Device } from '../devices/api'
 import { DeviceForm } from '../devices/DeviceForm'
-import { deviceDetails, deviceName } from '../devices/format'
+import { deviceDetails, deviceName, isSellable } from '../devices/format'
 import { valuesFromDevice } from '../devices/form'
 import { StatusBadge } from '../devices/StatusBadge'
 import { useAsync } from '../lib/useAsync'
@@ -72,7 +72,7 @@ function StatusActions({ device, onChange }: { device: Device; onChange: () => v
   return (
     <div className="flex flex-wrap items-center gap-3">
       <StatusBadge status={device.status} />
-      {device.status === 'available' && !confirming && (
+      {isSellable(device) && !confirming && (
         <ButtonLink to={`/ventas/nueva?equipo=${device.id}`}>
           <Receipt className="size-4" aria-hidden />
           Vender

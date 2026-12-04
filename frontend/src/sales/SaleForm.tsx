@@ -20,7 +20,7 @@ import { Segmented } from '../components/Segmented'
 import { StepIndicator } from '../components/StepIndicator'
 import { listCustomers } from '../customers/api'
 import { listDevices, type Device } from '../devices/api'
-import { deviceDetails, deviceName } from '../devices/format'
+import { deviceDetails, deviceName, formatPrice, isSellable } from '../devices/format'
 import { useLatestRate } from '../exchange-rates/useLatestRate'
 import { formatIsoDate, formatMoney, parseAmount } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -113,7 +113,10 @@ export function SaleForm({ initialValues, onSubmit }: SaleFormProps) {
             error={errors.device}
             onSelect={(device) => {
               set('device', device)
-              update({ price: device.price.replace('.', ','), currency: device.price_currency })
+              update({
+                price: device.price?.replace('.', ',') ?? '',
+                currency: device.price_currency ?? 'USD',
+              })
             }}
           />
         )}
@@ -180,6 +183,10 @@ function DeviceStep({
     query,
   )
 
+  // Los equipos sin precio no se pueden vender hasta que se lo carguen.
+  const sellable = state.status === 'ready' ? state.data.filter(isSellable) : []
+  const unpriced = state.status === 'ready' ? state.data.length - sellable.length : 0
+
   return (
     <div className="flex flex-col gap-4">
       <SearchInput value={search} onChange={setSearch} placeholder="Buscar por IMEI o modelo" />
@@ -195,11 +202,11 @@ function DeviceStep({
       )}
       {state.status === 'error' && <EmptyState message="No se pudo cargar el stock." />}
       {state.status === 'ready' &&
-        (state.data.length === 0 ? (
+        (sellable.length === 0 ? (
           <EmptyState message="No hay equipos disponibles que coincidan." />
         ) : (
           <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto" role="listbox">
-            {state.data.map((device) => {
+            {sellable.map((device) => {
               const isSelected = device.id === selected?.id
               return (
                 <li key={device.id} role="option" aria-selected={isSelected}>
@@ -218,9 +225,7 @@ function DeviceStep({
                       <p className="text-fg-muted mt-1 font-mono text-xs">{device.imei}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="font-semibold tabular-nums">
-                        {formatMoney(device.price, device.price_currency)}
-                      </span>
+                      <span className="font-semibold tabular-nums">{formatPrice(device)}</span>
                       {isSelected && <CircleCheck className="text-accent size-5" aria-hidden />}
                     </div>
                   </button>
@@ -229,6 +234,13 @@ function DeviceStep({
             })}
           </ul>
         ))}
+      {unpriced > 0 && (
+        <p className="text-fg-muted text-xs">
+          {unpriced === 1
+            ? 'Hay 1 equipo sin precio de venta: cargáselo en Stock para poder venderlo.'
+            : `Hay ${unpriced} equipos sin precio de venta: cargáselo en Stock para poder venderlos.`}
+        </p>
+      )}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { formatMoney } from '../lib/format'
 import type { Device, DeviceStatus } from './api'
 import { IPHONE_BRAND } from './iphones'
 
@@ -15,6 +16,16 @@ export function formatStorage(gb: number): string {
 export function deviceName(device: Pick<Device, 'brand' | 'model'>): string {
   return device.brand === IPHONE_BRAND ? device.model : `${device.brand} ${device.model}`
 }
+
+/** "US$ 550,00" o "Sin precio". */
+export function formatPrice(device: Pick<Device, 'price' | 'price_currency'>): string {
+  return device.price && device.price_currency
+    ? formatMoney(device.price, device.price_currency)
+    : 'Sin precio'
+}
+
+/** Se puede vender: está disponible y tiene precio. */
+export const isSellable = (device: Device) => device.status === 'available' && !!device.price
 
 /** "87%" */
 export const formatBattery = (percent: number) => `${percent}%`

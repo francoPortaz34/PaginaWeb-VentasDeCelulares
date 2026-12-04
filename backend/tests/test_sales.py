@@ -85,6 +85,16 @@ def test_cannot_sell_the_same_device_twice(api, rate, device):
     assert response.json()["detail"] == "El equipo no está disponible para la venta"
 
 
+def test_cannot_sell_a_device_without_price(api, rate):
+    unpriced = api.post("/api/devices", json=device_payload(price=None)).json()
+
+    response = api.post("/api/sales", json=sale_payload(unpriced["id"]))
+
+    assert response.status_code == 409
+    assert "no tiene precio" in response.json()["detail"]
+    assert api.get(f"/api/devices/{unpriced['id']}").json()["status"] == "available"
+
+
 def test_requires_an_exchange_rate(api, device):
     response = api.post("/api/sales", json=sale_payload(device["id"]))
 

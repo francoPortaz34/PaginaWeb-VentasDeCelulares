@@ -83,6 +83,20 @@ def test_battery_health_is_optional(api):
     assert updated.json()["battery_health"] is None
 
 
+def test_price_is_optional(api):
+    created = api.post("/api/devices", json=device_payload(price=None, price_currency=None))
+
+    assert created.status_code == 201
+    assert created.json()["price"] is None
+    assert created.json()["price_currency"] is None
+
+
+def test_price_needs_a_currency(api):
+    response = api.post("/api/devices", json=device_payload(price_currency=None))
+
+    assert response.status_code == 422
+
+
 @pytest.mark.parametrize("battery_health", [0, 101])
 def test_rejects_battery_health_out_of_range(api, battery_health):
     response = api.post("/api/devices", json=device_payload(battery_health=battery_health))

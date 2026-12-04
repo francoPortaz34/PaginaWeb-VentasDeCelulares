@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Currency } from '../lib/format'
 import { Field, INPUT_CLASS } from './Field'
 import { Segmented } from './Segmented'
@@ -12,6 +13,7 @@ interface MoneyFieldProps {
   amount: string
   currency: Currency
   error?: string
+  hint?: ReactNode
   onAmount: (value: string) => void
   onCurrency: (value: Currency) => void
   autoFocus?: boolean
@@ -22,12 +24,13 @@ export function MoneyField({
   amount,
   currency,
   error,
+  hint,
   onAmount,
   onCurrency,
   autoFocus,
 }: MoneyFieldProps) {
   return (
-    <Field label={label} error={error}>
+    <Field label={label} error={error} hint={hint}>
       {({ id, describedBy }) => (
         <div className="flex gap-2">
           <input

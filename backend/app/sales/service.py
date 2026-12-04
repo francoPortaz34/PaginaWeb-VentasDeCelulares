@@ -23,6 +23,11 @@ class DeviceNotAvailable(SaleError):
         super().__init__("El equipo no está disponible para la venta")
 
 
+class DeviceWithoutPrice(SaleError):
+    def __init__(self) -> None:
+        super().__init__("El equipo no tiene precio de venta: cargalo en Stock")
+
+
 class NoExchangeRate(SaleError):
     def __init__(self) -> None:
         super().__init__("No hay cotización del dólar para esa fecha")
@@ -52,10 +57,11 @@ def register_sale(conn: psycopg.Connection, business_id: UUID, data: SaleIn) -> 
     if data.customer_id and not customers.exists(conn, business_id, data.customer_id):
         raise CustomerNotFound
 
-    device = devices.change_status(
-        conn, business_id, data.device_id, DeviceStatus.AVAILABLE, DeviceStatus.SOLD
-    )
+    device = devices.mark_sold(conn, business_id, data.device_id)
     if device is None:
+        current = devices.get_device(conn, business_id, data.device_id)
+        if current and current.status == DeviceStatus.AVAILABLE:
+            raise DeviceWithoutPrice
         raise DeviceNotAvailable
 
     customer_id = data.customer_id or customers.create_customer(conn, business_id, data.customer)

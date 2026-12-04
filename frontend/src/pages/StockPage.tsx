@@ -7,7 +7,7 @@ import { PageHeader } from '../components/PageHeader'
 import { SearchInput } from '../components/SearchInput'
 import { Segmented } from '../components/Segmented'
 import { listDevices, type Device, type DeviceStatus } from '../devices/api'
-import { deviceDetails, deviceName } from '../devices/format'
+import { deviceDetails, deviceName, formatPrice } from '../devices/format'
 import { StatusBadge } from '../devices/StatusBadge'
 import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -147,7 +147,7 @@ function DeviceTable({ devices }: { devices: Device[] }) {
                 {formatMoney(device.cost, device.cost_currency)}
               </td>
               <td className="px-5 py-4 text-right font-medium tabular-nums">
-                {formatMoney(device.price, device.price_currency)}
+                {formatPrice(device)}
               </td>
               <td className="text-fg-muted px-5 py-4">{formatIsoDate(device.received_on)}</td>
               <td className="px-5 py-4">
@@ -180,7 +180,7 @@ function DeviceCards({ devices }: { devices: Device[] }) {
             <div className="mt-4 flex items-end justify-between gap-3">
               <p className="text-fg-muted font-mono text-xs">{device.imei}</p>
               <p className="text-accent text-lg font-semibold tabular-nums">
-                {formatMoney(device.price, device.price_currency)}
+                {formatPrice(device)}
               </p>
             </div>
           </Link>

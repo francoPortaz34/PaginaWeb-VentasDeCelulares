@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deviceDetails, deviceName } from './format'
+import { deviceDetails, deviceName, formatPrice } from './format'
 
 describe('deviceName', () => {
   it('en un iPhone muestra solo el modelo', () => {
@@ -22,5 +22,12 @@ describe('deviceDetails', () => {
       '128 GB · Azul · Batería 87%',
     )
     expect(deviceDetails({ storage_gb: 128, color: null, battery_health: null })).toBe('128 GB')
+  })
+})
+
+describe('formatPrice', () => {
+  it('muestra el precio o avisa que no tiene', () => {
+    expect(formatPrice({ price: '550.00', price_currency: 'USD' })).toMatch(/550,00/)
+    expect(formatPrice({ price: null, price_currency: null })).toBe('Sin precio')
   })
 })

@@ -39,7 +39,7 @@ export function emptySaleValues(device: Device | null = null): SaleFormValues {
     customer: null,
     full_name: '',
     phone: '',
-    price: device ? device.price.replace('.', ',') : '',
+    price: device?.price?.replace('.', ',') ?? '',
     currency: device?.price_currency ?? 'USD',
     payment_method: 'cash',
     installments: '',

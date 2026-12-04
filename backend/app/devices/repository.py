@@ -76,6 +76,17 @@ def update_device(
         ).fetchone()
 
 
+def mark_sold(conn: psycopg.Connection, business_id: UUID, device_id: UUID) -> DeviceOut | None:
+    """Pasa a vendido un equipo disponible y con precio; si no, no cambia nada."""
+    with conn.cursor(row_factory=class_row(DeviceOut)) as cur:
+        return cur.execute(
+            f"UPDATE devices SET status = 'sold'"  # noqa: S608
+            f" WHERE business_id = %s AND id = %s AND status = 'available'"
+            f" AND price IS NOT NULL RETURNING {COLUMNS}",
+            (business_id, device_id),
+        ).fetchone()
+
+
 def change_status(
     conn: psycopg.Connection,
     business_id: UUID,

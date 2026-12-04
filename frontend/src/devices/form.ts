@@ -61,8 +61,8 @@ export function valuesFromDevice(device: Device): DeviceFormValues {
     imei: device.imei,
     cost: amount(device.cost),
     cost_currency: device.cost_currency,
-    price: amount(device.price),
-    price_currency: device.price_currency,
+    price: device.price ? amount(device.price) : '',
+    price_currency: device.price_currency ?? device.cost_currency,
     received_on: device.received_on,
     supplier: device.supplier ?? '',
     notes: device.notes ?? '',
@@ -100,7 +100,8 @@ function fieldError(field: FieldName, values: DeviceFormValues): string | null {
     case 'cost':
       return parseAmount(values.cost) ? null : 'Ingresá un monto válido, por ejemplo 450 o 1.250,50'
     case 'price':
-      return parseAmount(values.price)
+      // Opcional: sin precio el equipo no se puede vender hasta que se le ponga uno.
+      return !values.price.trim() || parseAmount(values.price)
         ? null
         : 'Ingresá un monto válido, por ejemplo 450 o 1.250,50'
     case 'received_on':
@@ -131,8 +132,8 @@ export function toDeviceInput(values: DeviceFormValues): DeviceInput {
     imei: values.imei,
     cost: parseAmount(values.cost)!,
     cost_currency: values.cost_currency,
-    price: parseAmount(values.price)!,
-    price_currency: values.price_currency,
+    price: parseAmount(values.price),
+    price_currency: parseAmount(values.price) ? values.price_currency : null,
     received_on: values.received_on,
     supplier: optional(values.supplier),
     notes: optional(values.notes),

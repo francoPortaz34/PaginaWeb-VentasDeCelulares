@@ -49,6 +49,20 @@ describe('imeiError', () => {
   })
 })
 
+describe('precio de venta', () => {
+  it('es opcional', () => {
+    expect(validateStep(2, { ...filled, price: '' })).toEqual({})
+    expect(toDeviceInput({ ...filled, price: '' })).toMatchObject({
+      price: null,
+      price_currency: null,
+    })
+  })
+
+  it('si se carga, tiene que ser válido', () => {
+    expect(validateStep(2, { ...filled, price: 'abc' })).toHaveProperty('price')
+  })
+})
+
 describe('batteryError', () => {
   it('es opcional', () => {
     expect(batteryError('')).toBeNull()
