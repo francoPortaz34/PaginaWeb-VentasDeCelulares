@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { IphoneMark } from '../components/IphoneMark'
 import { BottomNav } from './BottomNav'
 import { Greeting } from './Greeting'
 import { SignOutButton } from './SignOutButton'
@@ -10,7 +11,10 @@ export function AppLayout() {
       <Sidebar />
 
       <header className="border-line bg-surface flex items-center justify-between gap-3 border-b py-2 pr-1 pl-4 md:hidden">
-        <Greeting />
+        <div className="flex min-w-0 items-center gap-3">
+          <IphoneMark className="text-fg-muted h-6 shrink-0" />
+          <Greeting />
+        </div>
         <SignOutButton compact />
       </header>
 

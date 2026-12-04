@@ -2,6 +2,7 @@ import { DollarSign, Receipt, Smartphone } from 'lucide-react'
 import { Link } from 'react-router'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
+import { IphoneMark } from '../components/IphoneMark'
 import { PageHeader } from '../components/PageHeader'
 import { StatCard } from '../components/StatCard'
 import { listDevices } from '../devices/api'
@@ -37,6 +38,9 @@ export function HomePage() {
 
   return (
     <>
+      {/* Marca de agua decorativa, detrás del contenido. */}
+      <IphoneMark className="text-fg pointer-events-none fixed right-6 bottom-20 -z-10 h-[22rem] opacity-[0.04] md:right-12 md:bottom-10 md:h-[30rem]" />
+
       <PageHeader title="Inicio" description="Resumen del mes en curso." />
 
       <DollarRateCard />

@@ -1,5 +1,5 @@
-import { Smartphone } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { IphoneMark } from '../components/IphoneMark'
 
 /** Marco de las pantallas de ingreso: tarjeta centrada sobre fondo negro. */
 export function AuthLayout({
@@ -15,9 +15,7 @@ export function AuthLayout({
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="border-accent/40 bg-accent/10 mb-5 flex size-14 items-center justify-center rounded-2xl border">
-            <Smartphone className="text-accent size-7" aria-hidden />
-          </span>
+          <IphoneMark className="text-fg/85 mb-6 h-16" />
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           {description && <p className="text-fg-muted mt-2 text-sm">{description}</p>}
         </div>
