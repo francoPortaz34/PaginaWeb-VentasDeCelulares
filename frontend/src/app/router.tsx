@@ -15,6 +15,7 @@ import { NewExpensePage } from '../pages/NewExpensePage'
 import { NewSalePage } from '../pages/NewSalePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfitsPage } from '../pages/ProfitsPage'
+import { SuppliersPage } from '../pages/SuppliersPage'
 import { SaleDetailPage } from '../pages/SaleDetailPage'
 import { SalesPage } from '../pages/SalesPage'
 import { SetPasswordPage } from '../pages/SetPasswordPage'
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
       { path: 'ganancias', element: <ProfitsPage /> },
       { path: 'clientes', element: <CustomersPage /> },
       { path: 'clientes/:id', element: <CustomerDetailPage /> },
+      { path: 'proveedores', element: <SuppliersPage /> },
       { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

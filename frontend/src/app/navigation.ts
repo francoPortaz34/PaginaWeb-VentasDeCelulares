@@ -5,6 +5,7 @@ import {
   Receipt,
   ShieldCheck,
   Smartphone,
+  Truck,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -23,6 +24,7 @@ const BUSINESS_ITEMS: readonly NavItem[] = [
   { path: '/gastos', label: 'Gastos', icon: BanknoteArrowDown },
   { path: '/ganancias', label: 'Ganancias', icon: ChartLine },
   { path: '/clientes', label: 'Clientes', icon: Users },
+  { path: '/proveedores', label: 'Proveedores', icon: Truck },
 ]
 
 const ADMIN_ITEM: NavItem = { path: '/admin', label: 'Admin', icon: ShieldCheck }
