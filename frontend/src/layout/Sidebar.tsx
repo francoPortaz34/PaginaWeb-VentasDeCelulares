@@ -10,7 +10,7 @@ export function Sidebar() {
   const me = useMe()
 
   return (
-    <aside className="border-line bg-surface fixed inset-y-0 left-0 hidden w-64 flex-col border-r md:flex">
+    <aside className="border-line bg-surface fixed inset-y-0 left-0 hidden w-64 [scrollbar-width:thin] flex-col overflow-y-auto border-r md:flex">
       <div className="border-line border-b px-6 py-7">
         <IphoneMark className="text-fg-muted mb-4 h-8" />
         <p className="text-fg-muted text-xs font-medium tracking-[0.2em] uppercase">Bienvenido</p>
