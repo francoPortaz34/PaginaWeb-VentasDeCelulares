@@ -31,6 +31,7 @@ class DeviceIn(BaseModel):
     model: RequiredText
     storage_gb: Annotated[int, Field(gt=0, le=4096)]
     color: OptionalText = None
+    battery_health: Annotated[int, Field(ge=1, le=100)] | None = None
     imei: Imei
     cost: Money
     cost_currency: Currency

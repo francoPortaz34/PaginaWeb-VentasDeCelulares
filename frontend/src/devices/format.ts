@@ -16,7 +16,13 @@ export function deviceName(device: Pick<Device, 'brand' | 'model'>): string {
   return device.brand === IPHONE_BRAND ? device.model : `${device.brand} ${device.model}`
 }
 
-/** "128 GB · Azul" */
-export function deviceDetails(device: Pick<Device, 'storage_gb' | 'color'>): string {
-  return [formatStorage(device.storage_gb), device.color].filter(Boolean).join(' · ')
+/** "87%" */
+export const formatBattery = (percent: number) => `${percent}%`
+
+/** "128 GB · Azul · Batería 87%" */
+export function deviceDetails(
+  device: Pick<Device, 'storage_gb' | 'color'> & { battery_health?: number | null },
+): string {
+  const battery = device.battery_health ? `Batería ${formatBattery(device.battery_health)}` : null
+  return [formatStorage(device.storage_gb), device.color, battery].filter(Boolean).join(' · ')
 }

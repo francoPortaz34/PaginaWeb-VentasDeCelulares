@@ -182,6 +182,31 @@ function EquipmentStep({ values, errors, set }: StepProps) {
           />
         )}
       </Field>
+      <Field
+        label="Salud de la batería (opcional)"
+        error={errors.battery_health}
+        hint="En el iPhone: Ajustes › Batería › Estado de la batería"
+      >
+        {({ id, describedBy }) => (
+          <div className="relative w-32">
+            <input
+              id={id}
+              inputMode="numeric"
+              maxLength={3}
+              value={values.battery_health}
+              onChange={(e) => set('battery_health', e.target.value.replace(/\D/g, ''))}
+              aria-invalid={!!errors.battery_health}
+              aria-describedby={describedBy}
+              placeholder="Ej.: 87"
+              autoComplete="off"
+              className={`${INPUT_CLASS} pr-9`}
+            />
+            <span className="text-fg-muted pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm">
+              %
+            </span>
+          </div>
+        )}
+      </Field>
     </div>
   )
 }

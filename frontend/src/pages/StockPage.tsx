@@ -173,7 +173,7 @@ function DeviceCards({ devices }: { devices: Device[] }) {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold">{deviceName(device)}</p>
-                <p className="text-fg-muted truncate text-sm">{deviceDetails(device)}</p>
+                <p className="text-fg-muted text-sm">{deviceDetails(device)}</p>
               </div>
               <StatusBadge status={device.status} />
             </div>

@@ -14,8 +14,8 @@ from app.db import escape_like
 from app.devices.models import DeviceIn, DeviceOut, DeviceStatus
 
 COLUMNS = (
-    "id, brand, model, storage_gb, color, imei, cost, cost_currency, price, price_currency,"
-    " received_on, supplier, notes, status"
+    "id, brand, model, storage_gb, color, battery_health, imei, cost, cost_currency,"
+    " price, price_currency, received_on, supplier, notes, status"
 )
 WRITABLE = list(DeviceIn.model_fields)
 

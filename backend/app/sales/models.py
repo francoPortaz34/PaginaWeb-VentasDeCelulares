@@ -56,6 +56,7 @@ class SaleDevice(BaseModel):
     model: str
     storage_gb: int
     color: str | None
+    battery_health: int | None = None
     imei: str
 
 

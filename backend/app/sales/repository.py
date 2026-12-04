@@ -13,13 +13,14 @@ SELECT_SQL = """
     SELECT s.id, s.number, s.sold_on, s.price, s.currency, s.cost, s.cost_currency, s.exchange_rate,
            s.payment_method, s.installments, nullif(s.warranty_months, 0) AS warranty_months,
            s.notes, s.voided_at, s.void_reason,
-           d.id AS device_id, d.brand, d.model, d.storage_gb, d.color, d.imei,
+           d.id AS device_id, d.brand, d.model, d.storage_gb, d.color, d.battery_health, d.imei,
            c.id AS customer_id, c.full_name, c.phone
     FROM sales s
     JOIN devices d ON d.id = s.device_id AND d.business_id = s.business_id
     JOIN customers c ON c.id = s.customer_id AND c.business_id = s.business_id
     WHERE s.business_id = %(business_id)s
 """
+DEVICE_FIELDS = ("brand", "model", "storage_gb", "color", "battery_health", "imei")
 ORDER_SQL = " ORDER BY s.sold_on DESC, s.created_at DESC"
 
 
@@ -28,7 +29,7 @@ def _to_sale(row: dict) -> SaleOut:
         **row,
         device={
             "id": row["device_id"],
-            **{k: row[k] for k in ("brand", "model", "storage_gb", "color", "imei")},
+            **{k: row[k] for k in DEVICE_FIELDS},
         },
         customer={
             "id": row["customer_id"],

@@ -6,6 +6,7 @@ import pytest
 from pypdf import PdfReader
 
 from app.sales.receipt import add_months, format_money
+from tests.test_devices import device_payload
 from tests.test_sales import device, rate, sale_payload  # noqa: F401 - fixtures
 
 
@@ -66,6 +67,15 @@ def test_receipt_pdf(api, rate, device):  # noqa: F811
         assert expected in text, expected
     # Es para el cliente: nada de costos.
     assert "400" not in text
+
+
+def test_receipt_shows_battery_health(api, rate):  # noqa: F811
+    with_battery = api.post("/api/devices", json=device_payload(battery_health=87)).json()
+    sale = api.post("/api/sales", json=sale_payload(with_battery["id"])).json()
+
+    text = pdf_text(api.get(f"/api/sales/{sale['id']}/receipt.pdf").content)
+
+    assert "Batería 87%" in text
 
 
 def test_receipt_without_warranty(api, rate, device):  # noqa: F811

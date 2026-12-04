@@ -42,6 +42,7 @@ export interface Sale {
     model: string
     storage_gb: number
     color: string | null
+    battery_health: number | null
     imei: string
   }
   customer: { id: string; full_name: string; phone: string | null }

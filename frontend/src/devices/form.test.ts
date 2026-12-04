@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { emptyValues, estimatedMargin, imeiError, toDeviceInput, validateStep } from './form'
+import {
+  batteryError,
+  emptyValues,
+  estimatedMargin,
+  imeiError,
+  toDeviceInput,
+  validateStep,
+} from './form'
 
 const filled = {
   ...emptyValues(),
@@ -42,6 +49,21 @@ describe('imeiError', () => {
   })
 })
 
+describe('batteryError', () => {
+  it('es opcional', () => {
+    expect(batteryError('')).toBeNull()
+  })
+
+  it('acepta un porcentaje de 1 a 100', () => {
+    expect(batteryError('87')).toBeNull()
+    expect(batteryError('100')).toBeNull()
+  })
+
+  it('rechaza valores fuera de rango', () => {
+    for (const text of ['0', '101', '8.5']) expect(batteryError(text)).toMatch(/1 a 100/)
+  })
+})
+
 describe('toDeviceInput', () => {
   it('limpia textos y normaliza montos para la API', () => {
     expect(toDeviceInput(filled)).toMatchObject({
@@ -51,7 +73,9 @@ describe('toDeviceInput', () => {
       price: '1250.50',
       supplier: null,
       color: null,
+      battery_health: null,
     })
+    expect(toDeviceInput({ ...filled, battery_health: '87' }).battery_health).toBe(87)
   })
 })
 

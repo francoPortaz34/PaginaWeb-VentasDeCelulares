@@ -129,7 +129,12 @@ def build_receipt(sale: SaleOut, business_name: str) -> bytes:
     pdf.divider()
 
     device = sale.device
-    specs = [f"{device.brand} {device.model}", format_storage(device.storage_gb), device.color]
+    specs = [
+        f"{device.brand} {device.model}",
+        format_storage(device.storage_gb),
+        device.color,
+        device.battery_health and f"Batería {device.battery_health}%",
+    ]
     pdf.row("Equipo", " · ".join(filter(None, specs)))
     pdf.row("IMEI", device.imei)
     pdf.divider()

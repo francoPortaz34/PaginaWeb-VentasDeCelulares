@@ -9,6 +9,8 @@ export interface DeviceInput {
   model: string
   storage_gb: number
   color: string | null
+  /** Salud de la batería en %, como figura en Ajustes del iPhone. */
+  battery_health: number | null
   imei: string
   cost: string
   cost_currency: Currency

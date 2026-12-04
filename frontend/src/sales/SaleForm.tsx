@@ -214,7 +214,7 @@ function DeviceStep({
                   >
                     <div className="min-w-0">
                       <p className="font-medium">{deviceName(device)}</p>
-                      <p className="text-fg-muted truncate text-sm">{deviceDetails(device)}</p>
+                      <p className="text-fg-muted text-sm">{deviceDetails(device)}</p>
                       <p className="text-fg-muted mt-1 font-mono text-xs">{device.imei}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">

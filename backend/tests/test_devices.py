@@ -73,6 +73,23 @@ def test_update_device(api):
     assert response.json()["price"] == "600.00"
 
 
+def test_battery_health_is_optional(api):
+    created = api.post("/api/devices", json=device_payload(battery_health=87)).json()
+    without = api.post("/api/devices", json=device_payload(imei=OTHER_VALID_IMEI)).json()
+
+    assert created["battery_health"] == 87
+    assert without["battery_health"] is None
+    updated = api.put(f"/api/devices/{created['id']}", json=device_payload(battery_health=None))
+    assert updated.json()["battery_health"] is None
+
+
+@pytest.mark.parametrize("battery_health", [0, 101])
+def test_rejects_battery_health_out_of_range(api, battery_health):
+    response = api.post("/api/devices", json=device_payload(battery_health=battery_health))
+
+    assert response.status_code == 422
+
+
 def test_update_to_an_existing_imei_conflicts(api):
     api.post("/api/devices", json=device_payload())
     other = api.post("/api/devices", json=device_payload(imei=OTHER_VALID_IMEI)).json()

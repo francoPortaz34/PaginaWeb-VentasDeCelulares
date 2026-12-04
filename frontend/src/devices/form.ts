@@ -9,6 +9,7 @@ export interface DeviceFormValues {
   model: string
   storage_gb: string
   color: string
+  battery_health: string
   imei: string
   cost: string
   cost_currency: Currency
@@ -23,7 +24,7 @@ export type FieldName = keyof DeviceFormValues
 export type FormErrors = Partial<Record<FieldName, string>>
 
 export const STEPS = [
-  { title: 'Equipo', fields: ['model', 'storage_gb', 'color'] },
+  { title: 'Equipo', fields: ['model', 'storage_gb', 'color', 'battery_health'] },
   { title: 'IMEI', fields: ['imei'] },
   { title: 'Precios', fields: ['cost', 'price'] },
   { title: 'Detalles', fields: ['received_on', 'supplier', 'notes'] },
@@ -37,6 +38,7 @@ export function emptyValues(): DeviceFormValues {
     model: '',
     storage_gb: '',
     color: '',
+    battery_health: '',
     imei: '',
     cost: '',
     cost_currency: 'USD',
@@ -55,6 +57,7 @@ export function valuesFromDevice(device: Device): DeviceFormValues {
     model: device.model,
     storage_gb: String(device.storage_gb),
     color: device.color ?? '',
+    battery_health: device.battery_health?.toString() ?? '',
     imei: device.imei,
     cost: amount(device.cost),
     cost_currency: device.cost_currency,
@@ -73,6 +76,15 @@ export function imeiError(imei: string): string | null {
   return null
 }
 
+/** Opcional: si se carga, un entero de 1 a 100. */
+export function batteryError(text: string): string | null {
+  if (!text) return null
+  const percent = Number(text)
+  return Number.isInteger(percent) && percent >= 1 && percent <= 100
+    ? null
+    : 'Ingresá un porcentaje de 1 a 100'
+}
+
 function fieldError(field: FieldName, values: DeviceFormValues): string | null {
   switch (field) {
     case 'brand':
@@ -81,6 +93,8 @@ function fieldError(field: FieldName, values: DeviceFormValues): string | null {
       return values.model.trim() ? null : 'Ingresá el modelo'
     case 'storage_gb':
       return values.storage_gb ? null : 'Elegí la capacidad'
+    case 'battery_health':
+      return batteryError(values.battery_health)
     case 'imei':
       return imeiError(values.imei)
     case 'cost':
@@ -113,6 +127,7 @@ export function toDeviceInput(values: DeviceFormValues): DeviceInput {
     model: values.model.trim(),
     storage_gb: Number(values.storage_gb),
     color: optional(values.color),
+    battery_health: values.battery_health ? Number(values.battery_health) : null,
     imei: values.imei,
     cost: parseAmount(values.cost)!,
     cost_currency: values.cost_currency,
