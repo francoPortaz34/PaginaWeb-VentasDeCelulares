@@ -6,7 +6,7 @@ import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
-import { deviceSpecs } from '../devices/format'
+import { deviceDetails, deviceName } from '../devices/format'
 import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { getSale, voidSale, type Sale } from '../sales/api'
@@ -42,7 +42,7 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
     <div className="max-w-2xl">
       <PageHeader
         title={`Venta ${formatSaleNumber(sale.number)}`}
-        description={`${formatIsoDate(sale.sold_on)} · ${sale.device.brand} ${deviceSpecs(sale.device)}`}
+        description={`${formatIsoDate(sale.sold_on)} · ${deviceName(sale.device)} · ${deviceDetails(sale.device)}`}
       />
 
       {voided && (
@@ -86,7 +86,7 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
           </Item>
           <Item label="Equipo">
             <Link to={`/stock/${sale.device.id}`} className="text-accent hover:text-accent-hover">
-              {sale.device.brand} {sale.device.model}
+              {deviceName(sale.device)}
             </Link>
             <span className="text-fg-muted block font-mono text-xs">{sale.device.imei}</span>
           </Item>

@@ -7,7 +7,7 @@ import { PageHeader } from '../components/PageHeader'
 import { SearchInput } from '../components/SearchInput'
 import { Segmented } from '../components/Segmented'
 import { listDevices, type Device, type DeviceStatus } from '../devices/api'
-import { deviceSpecs } from '../devices/format'
+import { deviceDetails, deviceName } from '../devices/format'
 import { StatusBadge } from '../devices/StatusBadge'
 import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -138,9 +138,9 @@ function DeviceTable({ devices }: { devices: Device[] }) {
                   className="font-medium"
                   onClick={(event) => event.stopPropagation()}
                 >
-                  {device.brand}
+                  {deviceName(device)}
                 </Link>
-                <p className="text-fg-muted text-xs">{deviceSpecs(device)}</p>
+                <p className="text-fg-muted text-xs">{deviceDetails(device)}</p>
               </td>
               <td className="text-fg-muted px-5 py-4 font-mono text-xs">{device.imei}</td>
               <td className="text-fg-muted px-5 py-4 text-right tabular-nums">
@@ -172,8 +172,8 @@ function DeviceCards({ devices }: { devices: Device[] }) {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-semibold">{device.brand}</p>
-                <p className="text-fg-muted truncate text-sm">{deviceSpecs(device)}</p>
+                <p className="font-semibold">{deviceName(device)}</p>
+                <p className="text-fg-muted truncate text-sm">{deviceDetails(device)}</p>
               </div>
               <StatusBadge status={device.status} />
             </div>

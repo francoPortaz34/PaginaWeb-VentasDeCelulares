@@ -6,7 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { getDevice, restoreDevice, retireDevice, updateDevice, type Device } from '../devices/api'
 import { DeviceForm } from '../devices/DeviceForm'
-import { deviceSpecs } from '../devices/format'
+import { deviceDetails, deviceName } from '../devices/format'
 import { valuesFromDevice } from '../devices/form'
 import { StatusBadge } from '../devices/StatusBadge'
 import { useAsync } from '../lib/useAsync'
@@ -31,7 +31,7 @@ export function EditDevicePage() {
       {state.status === 'ready' && (
         <>
           <div className="mb-2 flex flex-wrap items-start justify-between gap-4">
-            <PageHeader title={state.data.brand} description={deviceSpecs(state.data)} />
+            <PageHeader title={deviceName(state.data)} description={deviceDetails(state.data)} />
             <StatusActions device={state.data} onChange={reload} />
           </div>
           {state.data.status === 'sold' && (

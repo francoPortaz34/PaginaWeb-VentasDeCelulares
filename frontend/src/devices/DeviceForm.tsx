@@ -22,9 +22,7 @@ import {
 } from './form'
 import { formatStorage } from './format'
 import { ENACOM_IMEI_URL, IMEI_LENGTH } from './imei'
-
-const BRANDS = ['Apple', 'Samsung', 'Motorola', 'Xiaomi', 'Google', 'OPPO', 'TCL']
-const STORAGE_GB = [32, 64, 128, 256, 512, 1024]
+import { IPHONE_MODELS, IPHONE_STORAGE_GB } from './iphones'
 
 interface DeviceFormProps {
   initialValues: DeviceFormValues
@@ -131,46 +129,33 @@ interface StepProps {
 }
 
 function EquipmentStep({ values, errors, set }: StepProps) {
-  const storageOptions = [...new Set([...STORAGE_GB, Number(values.storage_gb) || 128])]
+  const storageOptions = [...new Set([...IPHONE_STORAGE_GB, Number(values.storage_gb) || 128])]
     .sort((a, b) => a - b)
     .map((gb) => ({ value: String(gb), label: formatStorage(gb) }))
 
   return (
     <div className="flex flex-col gap-2">
-      <Field label="Marca" error={errors.brand}>
+      <Field label="Modelo" error={errors.model}>
         {({ id, describedBy }) => (
           <>
             <input
               id={id}
-              list="brands"
-              value={values.brand}
-              onChange={(e) => set('brand', e.target.value)}
-              aria-invalid={!!errors.brand}
+              list="iphone-models"
+              value={values.model}
+              onChange={(e) => set('model', e.target.value)}
+              aria-invalid={!!errors.model}
               aria-describedby={describedBy}
+              placeholder="Ej.: iPhone 15 Pro"
               autoComplete="off"
               autoFocus
               className={`${INPUT_CLASS} [&::-webkit-calendar-picker-indicator]:opacity-0`}
             />
-            <datalist id="brands">
-              {BRANDS.map((brand) => (
-                <option key={brand} value={brand} />
+            <datalist id="iphone-models">
+              {IPHONE_MODELS.map((model) => (
+                <option key={model} value={model} />
               ))}
             </datalist>
           </>
-        )}
-      </Field>
-      <Field label="Modelo" error={errors.model}>
-        {({ id, describedBy }) => (
-          <input
-            id={id}
-            value={values.model}
-            onChange={(e) => set('model', e.target.value)}
-            aria-invalid={!!errors.model}
-            aria-describedby={describedBy}
-            placeholder="Ej.: iPhone 13, Galaxy S24"
-            autoComplete="off"
-            className={INPUT_CLASS}
-          />
         )}
       </Field>
       <div className="mb-2 flex flex-col gap-2">

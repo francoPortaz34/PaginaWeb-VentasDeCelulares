@@ -15,7 +15,11 @@ const filled = {
 
 describe('validateStep', () => {
   it('pide los datos obligatorios del paso', () => {
-    expect(Object.keys(validateStep(0, emptyValues()))).toEqual(['brand', 'model', 'storage_gb'])
+    expect(Object.keys(validateStep(0, emptyValues()))).toEqual(['model', 'storage_gb'])
+  })
+
+  it('la marca es siempre Apple', () => {
+    expect(emptyValues().brand).toBe('Apple')
   })
 
   it('no marca errores con el paso completo', () => {

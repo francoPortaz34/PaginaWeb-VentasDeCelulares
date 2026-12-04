@@ -1,6 +1,7 @@
 import { parseAmount, todayIso, type Currency } from '../lib/format'
 import type { Device, DeviceInput } from './api'
 import { IMEI_LENGTH, isValidImei } from './imei'
+import { IPHONE_BRAND } from './iphones'
 
 /** Valores tal como están en los inputs (todo texto). */
 export interface DeviceFormValues {
@@ -22,7 +23,7 @@ export type FieldName = keyof DeviceFormValues
 export type FormErrors = Partial<Record<FieldName, string>>
 
 export const STEPS = [
-  { title: 'Equipo', fields: ['brand', 'model', 'storage_gb', 'color'] },
+  { title: 'Equipo', fields: ['model', 'storage_gb', 'color'] },
   { title: 'IMEI', fields: ['imei'] },
   { title: 'Precios', fields: ['cost', 'price'] },
   { title: 'Detalles', fields: ['received_on', 'supplier', 'notes'] },
@@ -32,7 +33,7 @@ export const IMEI_STEP = 1
 
 export function emptyValues(): DeviceFormValues {
   return {
-    brand: '',
+    brand: IPHONE_BRAND,
     model: '',
     storage_gb: '',
     color: '',

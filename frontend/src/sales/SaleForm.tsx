@@ -20,7 +20,7 @@ import { Segmented } from '../components/Segmented'
 import { StepIndicator } from '../components/StepIndicator'
 import { listCustomers } from '../customers/api'
 import { listDevices, type Device } from '../devices/api'
-import { deviceSpecs } from '../devices/format'
+import { deviceDetails, deviceName } from '../devices/format'
 import { useLatestRate } from '../exchange-rates/useLatestRate'
 import { formatIsoDate, formatMoney, parseAmount } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -213,8 +213,8 @@ function DeviceStep({
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="font-medium">{device.brand}</p>
-                      <p className="text-fg-muted truncate text-sm">{deviceSpecs(device)}</p>
+                      <p className="font-medium">{deviceName(device)}</p>
+                      <p className="text-fg-muted truncate text-sm">{deviceDetails(device)}</p>
                       <p className="text-fg-muted mt-1 font-mono text-xs">{device.imei}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
@@ -493,9 +493,7 @@ function SaleSummary({ values }: { values: SaleFormValues }) {
   return (
     <dl className="border-line bg-canvas mt-2 grid grid-cols-2 gap-y-2 rounded-xl border p-4 text-sm">
       <dt className="text-fg-muted">Equipo</dt>
-      <dd className="text-right">
-        {device.brand} {device.model}
-      </dd>
+      <dd className="text-right">{deviceName(device)}</dd>
       <dt className="text-fg-muted">Cliente</dt>
       <dd className="truncate text-right">{values.full_name || '—'}</dd>
       <dt className="text-fg-muted">Precio final</dt>

@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router'
+import { deviceName } from '../devices/format'
 import { formatIsoDate, formatMoney, type Currency } from '../lib/format'
 import type { Sale } from './api'
 import { formatSaleNumber, isVoided, paymentDescription, profitIn } from './format'
@@ -77,7 +78,7 @@ function SalesTable({ sales, options }: { sales: Sale[]; options: ListOptions })
                   className="font-medium"
                   onClick={(event) => event.stopPropagation()}
                 >
-                  {sale.device.brand} {sale.device.model}
+                  {deviceName(sale.device)}
                 </Link>
                 <p className="text-fg-muted font-mono text-xs">{sale.device.imei}</p>
               </td>
@@ -109,9 +110,7 @@ function SalesCards({ sales, options }: { sales: Sale[]; options: ListOptions })
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-semibold">
-                  {sale.device.brand} {sale.device.model}
-                </p>
+                <p className="font-semibold">{deviceName(sale.device)}</p>
                 <p className="text-fg-muted truncate text-sm">
                   {showCustomer ? `${sale.customer.full_name} · ` : ''}
                   {formatIsoDate(sale.sold_on)} · {formatSaleNumber(sale.number)}
