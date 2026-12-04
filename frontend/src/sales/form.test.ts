@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Device } from '../devices/api'
 import type { Sale } from './api'
-import { emptySaleValues, toSaleInput, validateStep } from './form'
+import { amountToPay, emptySaleValues, toSaleInput, validateStep } from './form'
 import { paymentDescription, profitIn } from './format'
 
 const device = {
@@ -98,5 +98,53 @@ describe('formato de ventas', () => {
       'Tarjeta · 6 cuotas',
     )
     expect(paymentDescription({ payment_method: 'cash', installments: null })).toBe('Efectivo')
+  })
+})
+
+describe('parte de pago', () => {
+  const withTradeIn = {
+    ...filled,
+    has_trade_in: true,
+    trade_in_model: ' iPhone 12 ',
+    trade_in_storage_gb: '64',
+    trade_in_imei: '351756051523993',
+    trade_in_value: '200',
+  }
+
+  it('sin parte de pago no pide nada más', () => {
+    expect(validateStep(2, filled)).toEqual({})
+    expect(toSaleInput(filled).trade_in).toBeNull()
+  })
+
+  it('pide modelo, capacidad, IMEI y valor del equipo entregado', () => {
+    expect(Object.keys(validateStep(2, { ...filled, has_trade_in: true }))).toEqual([
+      'trade_in_model',
+      'trade_in_storage_gb',
+      'trade_in_imei',
+      'trade_in_value',
+    ])
+    expect(validateStep(2, withTradeIn)).toEqual({})
+  })
+
+  it('el valor no puede superar el precio', () => {
+    expect(validateStep(2, { ...withTradeIn, trade_in_value: '551' })).toHaveProperty(
+      'trade_in_value',
+    )
+  })
+
+  it('descuenta el equipo entregado de lo que se paga', () => {
+    expect(amountToPay(withTradeIn)).toBe(350)
+    expect(amountToPay(filled)).toBe(550)
+  })
+
+  it('arma los datos para la API', () => {
+    expect(toSaleInput({ ...withTradeIn, trade_in_battery_health: '81' }).trade_in).toEqual({
+      model: 'iPhone 12',
+      storage_gb: 64,
+      color: null,
+      battery_health: 81,
+      imei: '351756051523993',
+      value: '200.00',
+    })
   })
 })

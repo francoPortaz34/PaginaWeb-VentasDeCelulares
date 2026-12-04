@@ -14,6 +14,8 @@ router = APIRouter(prefix="/sales", tags=["sales"])
 ERROR_STATUS = {
     service.DeviceNotAvailable: status.HTTP_409_CONFLICT,
     service.DeviceWithoutPrice: status.HTTP_409_CONFLICT,
+    service.TradeInAlreadyInStock: status.HTTP_409_CONFLICT,
+    service.TradeInAlreadySold: status.HTTP_409_CONFLICT,
     service.AlreadyVoided: status.HTTP_409_CONFLICT,
     service.NoExchangeRate: status.HTTP_422_UNPROCESSABLE_CONTENT,
     service.SaleNotFound: status.HTTP_404_NOT_FOUND,

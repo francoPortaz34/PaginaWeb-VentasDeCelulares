@@ -53,6 +53,27 @@ def get_device(conn: psycopg.Connection, business_id: UUID, device_id: UUID) -> 
         ).fetchone()
 
 
+def find_by_imei(conn: psycopg.Connection, business_id: UUID, imei: str) -> DeviceOut | None:
+    with conn.cursor(row_factory=class_row(DeviceOut)) as cur:
+        return cur.execute(
+            f"SELECT {COLUMNS} FROM devices WHERE business_id = %s AND imei = %s",  # noqa: S608
+            (business_id, imei),
+        ).fetchone()
+
+
+def reopen_device(
+    conn: psycopg.Connection, business_id: UUID, device_id: UUID, data: DeviceIn
+) -> DeviceOut:
+    """Vuelve a poner en stock un equipo vendido o dado de baja, con datos nuevos."""
+    assignments = ", ".join(f"{name} = %({name})s" for name in WRITABLE)
+    with conn.cursor(row_factory=class_row(DeviceOut)) as cur:
+        return cur.execute(
+            f"UPDATE devices SET {assignments}, status = 'available'"  # noqa: S608
+            f" WHERE business_id = %(business_id)s AND id = %(id)s RETURNING {COLUMNS}",
+            {"business_id": business_id, "id": device_id, **data.model_dump()},
+        ).fetchone()
+
+
 def create_device(conn: psycopg.Connection, business_id: UUID, data: DeviceIn) -> DeviceOut:
     columns = ", ".join(WRITABLE)
     values = ", ".join(f"%({name})s" for name in WRITABLE)

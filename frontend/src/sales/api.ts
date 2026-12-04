@@ -4,6 +4,16 @@ import type { Currency } from '../lib/format'
 
 export type PaymentMethod = 'cash' | 'transfer' | 'mercado_pago' | 'card'
 
+/** iPhone que el cliente entrega como parte de pago. El valor va en la moneda de la venta. */
+export interface TradeInInput {
+  model: string
+  storage_gb: number
+  color: string | null
+  battery_health: number | null
+  imei: string
+  value: string
+}
+
 /** Cliente existente (`customer_id`) o nuevo (`customer`), uno de los dos. */
 export interface SaleInput {
   device_id: string
@@ -16,6 +26,7 @@ export interface SaleInput {
   installments: number | null
   warranty_months: number | null
   notes: string | null
+  trade_in: TradeInInput | null
 }
 
 export interface Sale {
@@ -46,6 +57,19 @@ export interface Sale {
     imei: string
   }
   customer: { id: string; full_name: string; phone: string | null }
+  /** Equipo entregado por el cliente; entra al stock sin precio. */
+  trade_in: {
+    device_id: string
+    brand: string
+    model: string
+    storage_gb: number
+    color: string | null
+    battery_health: number | null
+    imei: string
+    value: string
+  } | null
+  /** Lo que se paga con la forma de pago: precio menos el equipo entregado. */
+  amount_paid: string
 }
 
 export interface SaleFilters {

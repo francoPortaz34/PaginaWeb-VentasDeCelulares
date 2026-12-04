@@ -14,18 +14,33 @@ SELECT_SQL = """
            s.payment_method, s.installments, nullif(s.warranty_months, 0) AS warranty_months,
            s.notes, s.voided_at, s.void_reason,
            d.id AS device_id, d.brand, d.model, d.storage_gb, d.color, d.battery_health, d.imei,
-           c.id AS customer_id, c.full_name, c.phone
+           c.id AS customer_id, c.full_name, c.phone,
+           s.trade_in_device_id, s.trade_in_value, t.brand AS t_brand, t.model AS t_model,
+           t.storage_gb AS t_storage_gb, t.color AS t_color,
+           t.battery_health AS t_battery_health, t.imei AS t_imei
     FROM sales s
     JOIN devices d ON d.id = s.device_id AND d.business_id = s.business_id
     JOIN customers c ON c.id = s.customer_id AND c.business_id = s.business_id
+    LEFT JOIN devices t ON t.id = s.trade_in_device_id AND t.business_id = s.business_id
     WHERE s.business_id = %(business_id)s
 """
 DEVICE_FIELDS = ("brand", "model", "storage_gb", "color", "battery_health", "imei")
 ORDER_SQL = " ORDER BY s.sold_on DESC, s.created_at DESC"
 
 
+def _trade_in(row: dict) -> dict | None:
+    if row["trade_in_device_id"] is None:
+        return None
+    return {
+        "device_id": row["trade_in_device_id"],
+        "value": row["trade_in_value"],
+        **{k: row[f"t_{k}"] for k in DEVICE_FIELDS},
+    }
+
+
 def _to_sale(row: dict) -> SaleOut:
     return SaleOut(
+        trade_in=_trade_in(row),
         **row,
         device={
             "id": row["device_id"],
@@ -86,13 +101,14 @@ def insert_sale(
     device: DeviceOut,
     customer_id: UUID,
     exchange_rate: Decimal,
+    trade_in_device_id: UUID | None = None,
 ) -> UUID:
     """Guarda la venta copiando el costo del equipo y la cotización del momento."""
     return conn.execute(
         "INSERT INTO sales (business_id, device_id, customer_id, sold_on, price, currency,"
         " cost, cost_currency, exchange_rate, payment_method, installments,"
-        " warranty_months, notes)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+        " warranty_months, notes, trade_in_device_id, trade_in_value)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
         (
             business_id,
             device.id,
@@ -107,6 +123,8 @@ def insert_sale(
             data.installments,
             data.warranty_months or 0,
             data.notes,
+            trade_in_device_id,
+            data.trade_in.value if data.trade_in else None,
         ),
     ).fetchone()[0]
 

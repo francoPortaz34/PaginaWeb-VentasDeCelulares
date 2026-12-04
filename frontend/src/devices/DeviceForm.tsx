@@ -5,7 +5,6 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { MoneyField } from '../components/MoneyField'
-import { Segmented } from '../components/Segmented'
 import { StepIndicator } from '../components/StepIndicator'
 import { formatMoney } from '../lib/format'
 import type { DeviceInput } from './api'
@@ -20,9 +19,8 @@ import {
   type FieldName,
   type FormErrors,
 } from './form'
-import { formatStorage } from './format'
 import { ENACOM_IMEI_URL, IMEI_LENGTH } from './imei'
-import { IPHONE_MODELS, IPHONE_STORAGE_GB } from './iphones'
+import { IphoneFields } from './IphoneFields'
 
 interface DeviceFormProps {
   initialValues: DeviceFormValues
@@ -129,84 +127,9 @@ interface StepProps {
 }
 
 function EquipmentStep({ values, errors, set }: StepProps) {
-  const storageOptions = [...new Set([...IPHONE_STORAGE_GB, Number(values.storage_gb) || 128])]
-    .sort((a, b) => a - b)
-    .map((gb) => ({ value: String(gb), label: formatStorage(gb) }))
-
   return (
     <div className="flex flex-col gap-2">
-      <Field label="Modelo" error={errors.model}>
-        {({ id, describedBy }) => (
-          <>
-            <input
-              id={id}
-              list="iphone-models"
-              value={values.model}
-              onChange={(e) => set('model', e.target.value)}
-              aria-invalid={!!errors.model}
-              aria-describedby={describedBy}
-              placeholder="Ej.: iPhone 15 Pro"
-              autoComplete="off"
-              autoFocus
-              className={`${INPUT_CLASS} [&::-webkit-calendar-picker-indicator]:opacity-0`}
-            />
-            <datalist id="iphone-models">
-              {IPHONE_MODELS.map((model) => (
-                <option key={model} value={model} />
-              ))}
-            </datalist>
-          </>
-        )}
-      </Field>
-      <div className="mb-2 flex flex-col gap-2">
-        <span className="text-sm font-medium">Capacidad</span>
-        <Segmented
-          label="Capacidad"
-          options={storageOptions}
-          value={values.storage_gb || null}
-          onChange={(value) => set('storage_gb', value)}
-        />
-        <span className="text-danger min-h-5 text-xs" aria-live="polite">
-          {errors.storage_gb}
-        </span>
-      </div>
-      <Field label="Color (opcional)">
-        {({ id, describedBy }) => (
-          <input
-            id={id}
-            value={values.color}
-            onChange={(e) => set('color', e.target.value)}
-            aria-describedby={describedBy}
-            autoComplete="off"
-            className={INPUT_CLASS}
-          />
-        )}
-      </Field>
-      <Field
-        label="Salud de la batería (opcional)"
-        error={errors.battery_health}
-        hint="En el iPhone: Ajustes › Batería › Estado de la batería"
-      >
-        {({ id, describedBy }) => (
-          <div className="relative w-32">
-            <input
-              id={id}
-              inputMode="numeric"
-              maxLength={3}
-              value={values.battery_health}
-              onChange={(e) => set('battery_health', e.target.value.replace(/\D/g, ''))}
-              aria-invalid={!!errors.battery_health}
-              aria-describedby={describedBy}
-              placeholder="Ej.: 87"
-              autoComplete="off"
-              className={`${INPUT_CLASS} pr-9`}
-            />
-            <span className="text-fg-muted pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm">
-              %
-            </span>
-          </div>
-        )}
-      </Field>
+      <IphoneFields values={values} errors={errors} onChange={set} autoFocus />
     </div>
   )
 }

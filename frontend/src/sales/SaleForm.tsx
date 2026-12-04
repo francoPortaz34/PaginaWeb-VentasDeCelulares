@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Check,
   CircleCheck,
+  Repeat,
   ShieldCheck,
   UserCheck,
   UserPlus,
@@ -21,12 +22,16 @@ import { StepIndicator } from '../components/StepIndicator'
 import { listCustomers } from '../customers/api'
 import { listDevices, type Device } from '../devices/api'
 import { deviceDetails, deviceName, formatPrice, isSellable } from '../devices/format'
+import { IMEI_LENGTH } from '../devices/imei'
+import { IphoneFields, type IphoneField } from '../devices/IphoneFields'
 import { useLatestRate } from '../exchange-rates/useLatestRate'
 import { formatIsoDate, formatMoney, parseAmount } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import type { SaleInput } from './api'
 import {
+  amountToPay,
   CUSTOMER_STEP,
+  PAYMENT_STEP,
   STEPS,
   toSaleInput,
   validateStep,
@@ -91,7 +96,11 @@ export function SaleForm({ initialValues, onSubmit }: SaleFormProps) {
       await onSubmit(toSaleInput(values))
     } catch (error) {
       setSubmitting(false)
-      if (error instanceof ApiError && error.status === 409) {
+      if (error instanceof ApiError && error.status === 409 && error.message.includes('IMEI')) {
+        // El equipo que entrega el cliente ya está en el stock.
+        setErrors({ trade_in_imei: error.message })
+        setStep(PAYMENT_STEP)
+      } else if (error instanceof ApiError && error.status === 409) {
         setErrors({ device: error.message })
         setValues((current) => ({ ...current, device: null }))
         setStep(0)
@@ -382,6 +391,8 @@ function PaymentStep({ values, errors, set }: StepProps) {
         autoFocus
       />
 
+      <TradeInFields values={values} errors={errors} set={set} />
+
       <div className="mb-2 flex flex-col gap-2">
         <span className="text-sm font-medium">Forma de pago</span>
         <Segmented
@@ -444,6 +455,109 @@ function PaymentStep({ values, errors, set }: StepProps) {
   )
 }
 
+const TRADE_IN_FIELDS = {
+  model: 'trade_in_model',
+  storage_gb: 'trade_in_storage_gb',
+  color: 'trade_in_color',
+  battery_health: 'trade_in_battery_health',
+} as const satisfies Record<IphoneField, SaleField>
+
+/** Parte de pago: el iPhone que entrega el cliente entra al stock sin precio de venta. */
+function TradeInFields({ values, errors, set }: StepProps) {
+  if (!values.has_trade_in) {
+    return (
+      <div className="mb-5">
+        <Button variant="secondary" onClick={() => set('has_trade_in', true)}>
+          <Repeat className="size-4" aria-hidden />
+          Entrega un iPhone como parte de pago
+        </Button>
+      </div>
+    )
+  }
+
+  const iphone = {
+    model: values.trade_in_model,
+    storage_gb: values.trade_in_storage_gb,
+    color: values.trade_in_color,
+    battery_health: values.trade_in_battery_health,
+  }
+  const iphoneErrors = {
+    model: errors.trade_in_model,
+    storage_gb: errors.trade_in_storage_gb,
+    battery_health: errors.trade_in_battery_health,
+  }
+  const toPay = amountToPay(values)
+
+  return (
+    <fieldset className="border-line mb-5 flex flex-col gap-2 rounded-xl border p-4">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <legend className="font-semibold">Parte de pago</legend>
+          <p className="text-fg-muted text-sm">
+            Entra al stock sin precio de venta: se lo ponés cuando lo quieras vender.
+          </p>
+        </div>
+        <Button
+          variant="ghost"
+          aria-label="Quitar parte de pago"
+          onClick={() => set('has_trade_in', false)}
+        >
+          <X className="size-4" aria-hidden />
+        </Button>
+      </div>
+
+      <IphoneFields
+        values={iphone}
+        errors={iphoneErrors}
+        onChange={(field, value) => set(TRADE_IN_FIELDS[field], value)}
+        autoFocus
+      />
+
+      <Field label="IMEI" error={errors.trade_in_imei} hint="Marcá *#06# en el equipo para verlo">
+        {({ id, describedBy }) => (
+          <input
+            id={id}
+            value={values.trade_in_imei}
+            onChange={(e) =>
+              set('trade_in_imei', e.target.value.replace(/\D/g, '').slice(0, IMEI_LENGTH))
+            }
+            aria-invalid={!!errors.trade_in_imei}
+            aria-describedby={describedBy}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="15 dígitos"
+            className={`${INPUT_CLASS} font-mono tracking-wider`}
+          />
+        )}
+      </Field>
+
+      <Field
+        label={`Valor que le reconocés (${values.currency})`}
+        error={errors.trade_in_value}
+        hint={
+          toPay !== null && toPay >= 0
+            ? `El cliente paga ${formatMoney(toPay, values.currency)} con la forma de pago elegida.`
+            : 'Se descuenta del precio final, en la misma moneda.'
+        }
+      >
+        {({ id, describedBy }) => (
+          <input
+            id={id}
+            value={values.trade_in_value}
+            onChange={(e) => set('trade_in_value', e.target.value)}
+            aria-invalid={!!errors.trade_in_value}
+            aria-describedby={describedBy}
+            inputMode="decimal"
+            placeholder="0,00"
+            autoComplete="off"
+            className={`${INPUT_CLASS} tabular-nums`}
+          />
+        )}
+      </Field>
+    </fieldset>
+  )
+}
+
 function WarrantyField({ values, errors, set }: StepProps) {
   if (!values.has_warranty) {
     return (
@@ -493,6 +607,7 @@ function SaleSummary({ values }: { values: SaleFormValues }) {
   const device = values.device
   const price = parseAmount(values.price)
   if (!device || !price) return null
+  const tradeIn = values.has_trade_in ? parseAmount(values.trade_in_value) : null
 
   const sameCurrency = device.cost_currency === values.currency
   const rateValue = rate.status === 'ready' ? Number(rate.rate.rate) : null
@@ -510,6 +625,18 @@ function SaleSummary({ values }: { values: SaleFormValues }) {
       <dd className="truncate text-right">{values.full_name || '—'}</dd>
       <dt className="text-fg-muted">Precio final</dt>
       <dd className="text-right font-medium tabular-nums">{formatMoney(price, values.currency)}</dd>
+      {tradeIn && (
+        <>
+          <dt className="text-fg-muted">Parte de pago</dt>
+          <dd className="text-right tabular-nums">
+            {values.trade_in_model.trim() || 'iPhone'} · −{formatMoney(tradeIn, values.currency)}
+          </dd>
+          <dt className="text-fg-muted">Saldo a pagar</dt>
+          <dd className="text-right font-medium tabular-nums">
+            {formatMoney(amountToPay(values)!, values.currency)}
+          </dd>
+        </>
+      )}
       <dt className="text-fg-muted">Ganancia estimada</dt>
       <dd
         className={`text-right font-semibold tabular-nums ${profit !== null && profit < 0 ? 'text-danger' : 'text-accent'}`}

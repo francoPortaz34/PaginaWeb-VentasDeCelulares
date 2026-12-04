@@ -58,7 +58,11 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
           <p className="mt-2 text-3xl font-semibold tabular-nums">
             {formatMoney(sale.price, sale.currency)}
           </p>
-          <p className="text-fg-muted mt-1 text-sm">{paymentDescription(sale)}</p>
+          <p className="text-fg-muted mt-1 text-sm">
+            {sale.trade_in
+              ? `Saldo ${formatMoney(sale.amount_paid, sale.currency)} · ${paymentDescription(sale)}`
+              : paymentDescription(sale)}
+          </p>
         </Card>
         <Card>
           <p className="text-fg-muted text-sm">Ganancia</p>
@@ -90,6 +94,21 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
             </Link>
             <span className="text-fg-muted block font-mono text-xs">{sale.device.imei}</span>
           </Item>
+          {sale.trade_in && (
+            <Item label="Parte de pago">
+              <Link
+                to={`/stock/${sale.trade_in.device_id}`}
+                className="text-accent hover:text-accent-hover"
+              >
+                {deviceName(sale.trade_in)}
+              </Link>
+              <span className="text-fg-muted"> · {deviceDetails(sale.trade_in)}</span>
+              <span className="block tabular-nums">
+                Valor reconocido: {formatMoney(sale.trade_in.value, sale.currency)}
+              </span>
+              <span className="text-fg-muted block font-mono text-xs">{sale.trade_in.imei}</span>
+            </Item>
+          )}
           <Item label="Costo del equipo">{formatMoney(sale.cost, sale.cost_currency)}</Item>
           <Item label="Dólar oficial usado">{formatMoney(sale.exchange_rate, 'ARS')}</Item>
           <Item label="Garantía">
@@ -103,7 +122,7 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
 
       {!voided && <ReceiptActions sale={sale} />}
 
-      {!voided && <VoidSale saleId={sale.id} onVoided={onVoided} />}
+      {!voided && <VoidSale saleId={sale.id} hasTradeIn={!!sale.trade_in} onVoided={onVoided} />}
     </div>
   )
 }
@@ -117,7 +136,15 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function VoidSale({ saleId, onVoided }: { saleId: string; onVoided: () => void }) {
+function VoidSale({
+  saleId,
+  hasTradeIn,
+  onVoided,
+}: {
+  saleId: string
+  hasTradeIn: boolean
+  onVoided: () => void
+}) {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
@@ -150,6 +177,8 @@ function VoidSale({ saleId, onVoided }: { saleId: string; onVoided: () => void }
       <p className="text-fg-muted mt-1 mb-4 text-sm">
         La venta queda registrada como anulada, deja de contar en las ganancias y el equipo vuelve a
         estar disponible.
+        {hasTradeIn &&
+          ' El iPhone que entregó el cliente se da de baja del stock (se le devuelve).'}
       </p>
       <Field label="Motivo (opcional)" error={error}>
         {({ id, describedBy }) => (

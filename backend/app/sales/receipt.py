@@ -10,7 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from fpdf import FPDF
 
-from app.sales.models import PaymentMethod, SaleOut
+from app.sales.models import PaymentMethod, SaleDevice, SaleOut, SaleTradeIn
 from app.types import Currency
 
 PAYMENT_LABELS = {
@@ -97,6 +97,17 @@ class _Receipt(FPDF):
         self.multi_cell(self.width - 40, 7, value, new_x="LMARGIN", new_y="NEXT")
 
 
+def device_description(device: SaleDevice | SaleTradeIn) -> str:
+    """Ej.: Apple iPhone 13 · 128 GB · Azul · Batería 87%"""
+    specs = [
+        f"{device.brand} {device.model}",
+        format_storage(device.storage_gb),
+        device.color,
+        device.battery_health and f"Batería {device.battery_health}%",
+    ]
+    return " · ".join(filter(None, specs))
+
+
 def build_receipt(sale: SaleOut, business_name: str) -> bytes:
     pdf = _Receipt()
     pdf.set_title(f"Comprobante {format_number(sale.number)}")
@@ -128,20 +139,22 @@ def build_receipt(sale: SaleOut, business_name: str) -> bytes:
     pdf.row("Cliente", customer)
     pdf.divider()
 
-    device = sale.device
-    specs = [
-        f"{device.brand} {device.model}",
-        format_storage(device.storage_gb),
-        device.color,
-        device.battery_health and f"Batería {device.battery_health}%",
-    ]
-    pdf.row("Equipo", " · ".join(filter(None, specs)))
-    pdf.row("IMEI", device.imei)
+    pdf.row("Equipo", device_description(sale.device))
+    pdf.row("IMEI", sale.device.imei)
     pdf.divider()
+
+    if sale.trade_in:
+        # Constancia de que el negocio recibió el equipo del cliente.
+        pdf.row("Parte de pago", device_description(sale.trade_in))
+        pdf.row("IMEI", sale.trade_in.imei)
+        pdf.row("Valor reconocido", format_money(sale.trade_in.value, sale.currency))
+        pdf.divider()
 
     pdf.row("Forma de pago", payment_description(sale))
     pdf.ln(2)
     pdf.row("Total", format_money(sale.price, sale.currency), bold=True, size=16)
+    if sale.trade_in:
+        pdf.row("Saldo abonado", format_money(sale.amount_paid, sale.currency), bold=True)
 
     warranty = warranty_description(sale)
     if warranty:
