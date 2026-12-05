@@ -6,7 +6,11 @@ const owner: Me = {
   email: 'local@example.com',
   name: 'Local',
   is_admin: false,
-  business: { name: 'Local', status: 'active' },
+  business: {
+    name: 'Local',
+    status: 'active',
+    billing: { state: 'paid', next_month: '2027-01-01', due_date: '2027-01-05' },
+  },
 }
 
 describe('splitMobileNav', () => {
@@ -18,7 +22,13 @@ describe('splitMobileNav', () => {
       'Ganancias',
       'Clientes',
       'Proveedores',
+      'Mi cuenta',
     ])
+  })
+
+  it('un comercio suspendido solo ve "Mi cuenta"', () => {
+    const suspended: Me = { ...owner, business: { ...owner.business!, status: 'suspended' } }
+    expect(navItemsFor(suspended).map((item) => item.label)).toEqual(['Mi cuenta'])
   })
 
   it('un administrador sin negocio solo tiene el panel', () => {

@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import { IphoneMark } from '../components/IphoneMark'
 import { DollarRatePill } from '../exchange-rates/DollarRateBadge'
+import { BillingBanner } from './BillingBanner'
 import { BottomNav } from './BottomNav'
 import { Greeting } from './Greeting'
 import { SignOutButton } from './SignOutButton'
@@ -23,6 +24,7 @@ export function AppLayout() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-10">
+        <BillingBanner />
         <Outlet />
       </main>
 

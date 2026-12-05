@@ -1,10 +1,11 @@
 import { createContext, useContext } from 'react'
+import type { Billing } from '../account/format'
 
 export interface Me {
   email: string
   name: string
   is_admin: boolean
-  business: { name: string; status: 'active' | 'suspended' } | null
+  business: { name: string; status: 'active' | 'suspended'; billing: Billing } | null
 }
 
 export type SignOutReason = 'idle'

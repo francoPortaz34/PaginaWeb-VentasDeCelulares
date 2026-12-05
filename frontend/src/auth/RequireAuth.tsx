@@ -3,11 +3,12 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { Button } from '../components/Button'
 import { AuthLayout } from './AuthLayout'
+import { ACCOUNT_PATH } from '../app/navigation'
 import { useAuth, type Me } from './context'
 
 /**
- * Puerta de las pantallas internas: sin sesión, al ingreso; sin negocio o con el
- * negocio suspendido, un aviso; el administrador sin negocio, a su panel.
+ * Puerta de las pantallas internas: sin sesión, al ingreso; sin negocio, un aviso;
+ * el administrador sin negocio, a su panel; el negocio suspendido, solo a "Mi cuenta".
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const auth = useAuth()
@@ -20,6 +21,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
 
   const { me } = auth
+  if (me.business?.status === 'suspended' && location.pathname !== ACCOUNT_PATH) {
+    return <Navigate to={ACCOUNT_PATH} replace />
+  }
   const blocked = blockReason(me)
   if (blocked && !(me.is_admin && location.pathname.startsWith('/admin'))) {
     if (me.is_admin) return <Navigate to="/admin" replace />
@@ -33,12 +37,6 @@ function blockReason(me: Me): { title: string; message: string } | null {
     return {
       title: 'Cuenta sin comercio',
       message: 'Tu usuario todavía no está asociado a un comercio. Contactá al administrador.',
-    }
-  }
-  if (me.business.status === 'suspended') {
-    return {
-      title: 'Cuenta suspendida',
-      message: `La cuenta de ${me.business.name} está suspendida. Tus datos se conservan; contactá al administrador para reactivarla.`,
     }
   }
   return null

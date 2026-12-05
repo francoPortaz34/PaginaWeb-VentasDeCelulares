@@ -1,0 +1,208 @@
+import { Check, Copy, MessageCircle, ShieldAlert } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { getAccount, type Account, type PaymentSettings } from '../account/api'
+import { BILLING_LABELS, monthTitle, whatsappLink, type BillingState } from '../account/format'
+import { Card } from '../components/Card'
+import { EmptyState } from '../components/EmptyState'
+import { Money } from '../components/Money'
+import { PageHeader } from '../components/PageHeader'
+import { formatIsoDate, formatMoney } from '../lib/format'
+import { useAsync } from '../lib/useAsync'
+
+const STATE_STYLES: Record<BillingState, string> = {
+  paid: 'border-success/30 text-success',
+  due: 'border-accent/35 text-accent',
+  overdue: 'border-danger/40 text-danger',
+}
+
+export function AccountPage() {
+  const { state } = useAsync(getAccount, 'account', 'mi-cuenta')
+
+  return (
+    <>
+      <PageHeader title="Mi cuenta" description="Tu suscripción y cómo pagarla." />
+      {state.status === 'loading' && <div className="bg-surface h-48 animate-pulse rounded-2xl" />}
+      {state.status === 'error' && <EmptyState message="No se pudo cargar tu cuenta." />}
+      {state.status === 'ready' && <AccountDetails account={state.data} />}
+    </>
+  )
+}
+
+function AccountDetails({ account }: { account: Account }) {
+  const { billing } = account
+  const pending = billing.state !== 'paid'
+
+  return (
+    <div className="flex flex-col gap-4">
+      {account.status === 'suspended' && (
+        <Card className="border-danger/40">
+          <p className="text-danger flex items-center gap-2 font-semibold">
+            <ShieldAlert className="size-5" aria-hidden />
+            Cuenta suspendida
+          </p>
+          <p className="text-fg-muted mt-2 text-sm">
+            Tus datos se conservan. Cuando se registre el pago, la cuenta se reactiva y volvés a
+            usar todo como antes.
+          </p>
+        </Card>
+      )}
+
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-fg-muted text-sm">{account.business_name}</p>
+            <h2 className="mt-1 text-lg font-semibold">Suscripción mensual</h2>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${STATE_STYLES[billing.state]}`}
+          >
+            <span className="size-1.5 rounded-full bg-current" aria-hidden />
+            {BILLING_LABELS[billing.state]}
+          </span>
+        </div>
+
+        <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+          <Item label="Cuota mensual">
+            {account.monthly_fee ? (
+              <Money amount={account.monthly_fee} currency={account.fee_currency} />
+            ) : (
+              <span className="text-fg-muted">A definir</span>
+            )}
+          </Item>
+          <Item label={pending ? 'Mes a pagar' : 'Próximo mes a pagar'}>
+            {monthTitle(billing.next_month)}
+          </Item>
+          <Item label="Vence el">
+            <span className={billing.state === 'overdue' ? 'text-danger' : ''}>
+              {formatIsoDate(billing.due_date)}
+            </span>
+          </Item>
+        </dl>
+
+        <p className="text-fg-muted mt-5 text-sm">
+          Todos los meses vencen el día 5. Si el pago no se registra a tiempo, la cuenta queda
+          suspendida temporalmente.
+        </p>
+      </Card>
+
+      <HowToPay
+        settings={account.payment_settings}
+        businessName={account.business_name}
+        month={billing.next_month}
+      />
+
+      <Card>
+        <h2 className="font-semibold">Pagos registrados</h2>
+        {account.payments.length === 0 ? (
+          <p className="text-fg-muted mt-3 text-sm">Todavía no hay pagos registrados.</p>
+        ) : (
+          <ul className="divide-line mt-3 divide-y">
+            {account.payments.map((payment) => (
+              <li key={payment.id} className="flex items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="font-medium">{monthTitle(payment.month)}</p>
+                  <p className="text-fg-muted text-xs">
+                    Pagado el {formatIsoDate(payment.paid_on)}
+                  </p>
+                </div>
+                <p className="font-semibold tabular-nums">
+                  {formatMoney(payment.amount, payment.currency)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
+  )
+}
+
+function Item({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="border-line bg-canvas/40 rounded-xl border px-4 py-3">
+      <dt className="text-fg-muted text-xs font-medium">{label}</dt>
+      <dd className="mt-1 text-lg font-semibold">{children}</dd>
+    </div>
+  )
+}
+
+interface HowToPayProps {
+  settings: PaymentSettings
+  businessName: string
+  month: string
+}
+
+function HowToPay({ settings, businessName, month }: HowToPayProps) {
+  const { alias, cbu, holder, whatsapp } = settings
+  const configured = alias || cbu
+
+  return (
+    <Card>
+      <h2 className="font-semibold">Cómo pagar</h2>
+      {configured ? (
+        <>
+          <p className="text-fg-muted mt-1 text-sm">Transferí la cuota a esta cuenta.</p>
+          <dl className="mt-4 flex flex-col gap-3">
+            {alias && <CopyRow label="Alias" value={alias} />}
+            {cbu && <CopyRow label="CBU" value={cbu} mono />}
+            {holder && (
+              <div>
+                <dt className="text-fg-muted text-xs font-medium">Titular</dt>
+                <dd className="mt-1">{holder}</dd>
+              </div>
+            )}
+          </dl>
+        </>
+      ) : (
+        <p className="text-fg-muted mt-2 text-sm">
+          Consultá al administrador cómo pagar la suscripción.
+        </p>
+      )}
+      {whatsapp && (
+        <a
+          href={whatsappLink(whatsapp, businessName, month)}
+          target="_blank"
+          rel="noreferrer"
+          className="bg-accent text-accent-fg hover:bg-accent-hover mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors"
+        >
+          <MessageCircle className="size-4" aria-hidden />
+          Ya pagué, enviar comprobante
+        </a>
+      )}
+    </Card>
+  )
+}
+
+function CopyRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(value)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <div className="border-line flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
+      <div className="min-w-0">
+        <dt className="text-fg-muted text-xs font-medium">{label}</dt>
+        <dd className={`mt-1 font-semibold break-all ${mono ? 'font-mono text-sm' : ''}`}>
+          {value}
+        </dd>
+      </div>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={`Copiar ${label}`}
+        className="text-accent hover:bg-surface-raised flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium"
+      >
+        {copied ? (
+          <Check className="size-4" aria-hidden />
+        ) : (
+          <Copy className="size-4" aria-hidden />
+        )}
+        {copied ? 'Copiado' : 'Copiar'}
+      </button>
+    </div>
+  )
+}

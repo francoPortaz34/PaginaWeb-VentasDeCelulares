@@ -1,3 +1,4 @@
+import { AccountPage } from '../pages/AccountPage'
 import { createBrowserRouter } from 'react-router'
 import { RequireAuth } from '../auth/RequireAuth'
 import { AppLayout } from '../layout/AppLayout'
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
       { path: 'clientes', element: <CustomersPage /> },
       { path: 'clientes/:id', element: <CustomerDetailPage /> },
       { path: 'proveedores', element: <SuppliersPage /> },
+      { path: 'mi-cuenta', element: <AccountPage /> },
       { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

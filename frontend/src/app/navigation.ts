@@ -1,6 +1,7 @@
 import {
   BanknoteArrowDown,
   ChartLine,
+  CircleUser,
   House,
   Receipt,
   ShieldCheck,
@@ -25,13 +26,20 @@ const BUSINESS_ITEMS: readonly NavItem[] = [
   { path: '/ganancias', label: 'Ganancias', icon: ChartLine },
   { path: '/clientes', label: 'Clientes', icon: Users },
   { path: '/proveedores', label: 'Proveedores', icon: Truck },
+  { path: '/mi-cuenta', label: 'Mi cuenta', icon: CircleUser },
 ]
+
+/** Lo único que ve un comercio suspendido: cuánto debe y cómo pagar. */
+export const ACCOUNT_PATH = '/mi-cuenta'
+const ACCOUNT_ITEM = BUSINESS_ITEMS.find((item) => item.path === ACCOUNT_PATH)!
 
 const ADMIN_ITEM: NavItem = { path: '/admin', label: 'Admin', icon: ShieldCheck }
 
 /** Secciones visibles para el usuario: las del negocio y, si es administrador, el panel. */
 export function navItemsFor(me: Me): readonly NavItem[] {
-  const business = me.business?.status === 'active' ? BUSINESS_ITEMS : []
+  const status = me.business?.status
+  const business =
+    status === 'active' ? BUSINESS_ITEMS : status === 'suspended' ? [ACCOUNT_ITEM] : []
   return me.is_admin ? [...business, ADMIN_ITEM] : business
 }
 
