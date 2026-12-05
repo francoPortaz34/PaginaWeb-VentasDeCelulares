@@ -1,6 +1,9 @@
 import { Link, useNavigate } from 'react-router'
+import { Money } from '../components/Money'
+import { DeviceThumb } from '../devices/DeviceThumb'
 import { deviceName } from '../devices/format'
-import { formatIsoDate, formatMoney, type Currency } from '../lib/format'
+import { ImeiText } from '../devices/ImeiText'
+import { formatIsoDate, type Currency } from '../lib/format'
 import type { Sale } from './api'
 import { formatSaleNumber, isVoided, paymentDescription, profitIn } from './format'
 
@@ -37,9 +40,11 @@ function Profit({ sale, currency = sale.currency }: { sale: Sale; currency?: Cur
   if (isVoided(sale)) return <VoidedBadge />
   const value = profitIn(sale, currency)
   return (
-    <span className={`font-semibold tabular-nums ${value < 0 ? 'text-danger' : 'text-accent'}`}>
-      {formatMoney(value, currency)}
-    </span>
+    <Money
+      amount={value}
+      currency={currency}
+      className={`font-semibold ${value < 0 ? 'text-danger' : 'text-accent'}`}
+    />
   )
 }
 
@@ -73,19 +78,24 @@ function SalesTable({ sales, options }: { sales: Sale[]; options: ListOptions })
               </td>
               <td className="text-fg-muted px-5 py-4">{formatIsoDate(sale.sold_on)}</td>
               <td className="px-5 py-4">
-                <Link
-                  to={`/ventas/${sale.id}`}
-                  className="font-medium"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  {deviceName(sale.device)}
-                </Link>
-                <p className="text-fg-muted font-mono text-xs">{sale.device.imei}</p>
+                <div className="flex items-center gap-3">
+                  <DeviceThumb color={sale.device.color} />
+                  <div>
+                    <Link
+                      to={`/ventas/${sale.id}`}
+                      className="font-medium"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {deviceName(sale.device)}
+                    </Link>
+                    <ImeiText value={sale.device.imei} className="text-fg-muted block" />
+                  </div>
+                </div>
               </td>
               {showCustomer && <td className="px-5 py-4">{sale.customer.full_name}</td>}
               <td className="text-fg-muted px-5 py-4">{paymentDescription(sale)}</td>
-              <td className="px-5 py-4 text-right font-medium tabular-nums">
-                {formatMoney(sale.price, sale.currency)}
+              <td className="px-5 py-4 text-right font-medium">
+                <Money amount={sale.price} currency={sale.currency} />
               </td>
               <td className="px-5 py-4 text-right">
                 <Profit sale={sale} currency={profitCurrency} />
@@ -108,16 +118,17 @@ function SalesCards({ sales, options }: { sales: Sale[]; options: ListOptions })
             to={`/ventas/${sale.id}`}
             className={`border-line bg-surface active:bg-surface-raised block rounded-2xl border p-4 ${isVoided(sale) ? 'opacity-60' : ''}`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
+            <div className="flex items-start gap-3">
+              <DeviceThumb color={sale.device.color} />
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold">{deviceName(sale.device)}</p>
                 <p className="text-fg-muted truncate text-sm">
                   {showCustomer ? `${sale.customer.full_name} · ` : ''}
                   {formatIsoDate(sale.sold_on)} · {formatSaleNumber(sale.number)}
                 </p>
               </div>
-              <p className="shrink-0 font-semibold tabular-nums">
-                {formatMoney(sale.price, sale.currency)}
+              <p className="shrink-0 font-semibold">
+                <Money amount={sale.price} currency={sale.currency} />
               </p>
             </div>
             <div className="mt-3 flex items-center justify-between gap-3 text-sm">

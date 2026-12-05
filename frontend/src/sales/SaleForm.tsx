@@ -21,7 +21,10 @@ import { Segmented } from '../components/Segmented'
 import { StepIndicator } from '../components/StepIndicator'
 import { listCustomers } from '../customers/api'
 import { listDevices, type Device } from '../devices/api'
-import { deviceDetails, deviceName, formatPrice, isSellable } from '../devices/format'
+import { BatteryIndicator } from '../devices/BatteryIndicator'
+import { DeviceThumb } from '../devices/DeviceThumb'
+import { deviceName, deviceSpecs, formatPrice, isSellable } from '../devices/format'
+import { ImeiText } from '../devices/ImeiText'
 import { IMEI_LENGTH } from '../devices/imei'
 import { IphoneFields, type IphoneField } from '../devices/IphoneFields'
 import { useLatestRate } from '../exchange-rates/useLatestRate'
@@ -228,10 +231,18 @@ function DeviceStep({
                         : 'border-line hover:border-fg-muted/40'
                     }`}
                   >
-                    <div className="min-w-0">
-                      <p className="font-medium">{deviceName(device)}</p>
-                      <p className="text-fg-muted text-sm">{deviceDetails(device)}</p>
-                      <p className="text-fg-muted mt-1 font-mono text-xs">{device.imei}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <DeviceThumb color={device.color} />
+                      <div className="min-w-0">
+                        <p className="font-medium">{deviceName(device)}</p>
+                        <p className="text-fg-muted flex flex-wrap items-center gap-x-2 text-sm">
+                          {deviceSpecs(device)}
+                          {device.battery_health && (
+                            <BatteryIndicator percent={device.battery_health} />
+                          )}
+                        </p>
+                        <ImeiText value={device.imei} className="text-fg-muted mt-1 block" />
+                      </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
                       <span className="font-semibold tabular-nums">{formatPrice(device)}</span>

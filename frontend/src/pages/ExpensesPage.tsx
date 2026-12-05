@@ -52,18 +52,11 @@ export function ExpensesPage() {
         (state.data.length === 0 ? (
           <EmptyState
             message={query ? 'No hay gastos que coincidan.' : 'Todavía no hay gastos registrados.'}
+            action={query ? undefined : { to: '/gastos/nuevo', label: 'Registrar gasto' }}
           />
         ) : (
           <ExpensesList expenses={state.data} />
         ))}
-
-      <ButtonLink
-        to="/gastos/nuevo"
-        aria-label="Nuevo gasto"
-        className="fixed right-4 bottom-24 z-10 size-14 rounded-full !px-0 shadow-lg shadow-black/40 md:hidden"
-      >
-        <Plus className="size-6" aria-hidden />
-      </ButtonLink>
     </>
   )
 }

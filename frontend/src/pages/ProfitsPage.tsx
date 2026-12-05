@@ -17,8 +17,9 @@ import { ExpensesList } from '../expenses/ExpensesList'
 import { INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
+import { Money } from '../components/Money'
 import { StatCard } from '../components/StatCard'
-import { formatMoney, todayIso, type Currency } from '../lib/format'
+import { todayIso, type Currency } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { BalanceCard } from '../profits/BalanceCard'
 import {
@@ -180,7 +181,7 @@ function ProfitsReport({
             summary.net < 0 ? 'text-danger' : 'text-accent'
           }`}
         >
-          {formatMoney(summary.net, currency)}
+          <Money amount={summary.net} currency={currency} />
         </p>
       </Card>
 
@@ -188,18 +189,18 @@ function ProfitsReport({
         <StatCard label="Ventas" value={String(summary.sales)} icon={Receipt} />
         <StatCard
           label="Facturación"
-          value={formatMoney(summary.revenue, currency)}
+          value={<Money amount={summary.revenue} currency={currency} />}
           icon={Wallet}
         />
         <StatCard
           label="Ganancia bruta"
-          value={formatMoney(summary.profit, currency)}
+          value={<Money amount={summary.profit} currency={currency} />}
           detail={summary.margin === null ? undefined : `${summary.margin.toFixed(0)}% sobre costo`}
           icon={TrendingUp}
         />
         <StatCard
           label="Gastos"
-          value={formatMoney(summary.expenses, currency)}
+          value={<Money amount={summary.expenses} currency={currency} />}
           icon={BanknoteArrowDown}
         />
       </div>

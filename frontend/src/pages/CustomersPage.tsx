@@ -43,6 +43,9 @@ export function CustomersPage() {
             message={
               query ? 'No hay clientes que coincidan.' : 'Todavía no hay clientes registrados.'
             }
+            action={
+              query ? undefined : { to: '/ventas/nueva', label: 'Registrar la primera venta' }
+            }
           />
         ) : (
           <>

@@ -7,9 +7,13 @@ import { PageHeader } from '../components/PageHeader'
 import { SearchInput } from '../components/SearchInput'
 import { Segmented } from '../components/Segmented'
 import { listDevices, type Device, type DeviceStatus } from '../devices/api'
-import { deviceDetails, deviceName, formatPrice } from '../devices/format'
+import { Money } from '../components/Money'
+import { BatteryIndicator } from '../devices/BatteryIndicator'
+import { DeviceThumb } from '../devices/DeviceThumb'
+import { deviceName, deviceSpecs } from '../devices/format'
+import { ImeiText } from '../devices/ImeiText'
 import { StatusBadge } from '../devices/StatusBadge'
-import { formatIsoDate, formatMoney } from '../lib/format'
+import { formatIsoDate } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 type StatusFilter = DeviceStatus | 'all'
@@ -86,6 +90,11 @@ export function StockPage() {
         (state.data.length === 0 ? (
           <EmptyState
             message={query ? 'No hay equipos que coincidan.' : 'No hay equipos en este estado.'}
+            action={
+              !query && status === 'available'
+                ? { to: '/stock/nuevo', label: 'Cargar equipo' }
+                : undefined
+            }
           />
         ) : (
           <>
@@ -96,15 +105,6 @@ export function StockPage() {
             <DeviceCards devices={state.data} />
           </>
         ))}
-
-      {/* En celular, el alta queda siempre a mano sobre el menú inferior. */}
-      <ButtonLink
-        to="/stock/nuevo"
-        aria-label="Nuevo equipo"
-        className="fixed right-4 bottom-24 z-10 size-14 rounded-full !px-0 shadow-lg shadow-black/40 md:hidden"
-      >
-        <Plus className="size-6" aria-hidden />
-      </ButtonLink>
     </>
   )
 }
@@ -133,25 +133,37 @@ function DeviceTable({ devices }: { devices: Device[] }) {
               className="hover:bg-surface cursor-pointer transition-colors"
             >
               <td className="px-5 py-4">
-                <Link
-                  to={`/stock/${device.id}`}
-                  className="font-medium"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  {deviceName(device)}
-                </Link>
-                <p className="text-fg-muted text-xs">{deviceDetails(device)}</p>
+                <div className="flex items-center gap-3">
+                  <DeviceThumb color={device.color} />
+                  <div>
+                    <Link
+                      to={`/stock/${device.id}`}
+                      className="font-medium"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {deviceName(device)}
+                    </Link>
+                    <p className="text-fg-muted flex items-center gap-2 text-xs">
+                      {deviceSpecs(device)}
+                      {device.battery_health && (
+                        <BatteryIndicator percent={device.battery_health} />
+                      )}
+                    </p>
+                  </div>
+                </div>
               </td>
-              <td className="text-fg-muted px-5 py-4 font-mono text-xs">{device.imei}</td>
-              <td className="text-fg-muted px-5 py-4 text-right tabular-nums">
-                {formatMoney(device.cost, device.cost_currency)}
+              <td className="text-fg-muted px-5 py-4">
+                <ImeiText value={device.imei} />
               </td>
-              <td className="px-5 py-4 text-right font-medium tabular-nums">
-                {formatPrice(device)}
+              <td className="text-fg-muted px-5 py-4 text-right">
+                <Money amount={device.cost} currency={device.cost_currency} />
+              </td>
+              <td className="px-5 py-4 text-right font-medium">
+                <Price device={device} />
               </td>
               <td className="text-fg-muted px-5 py-4">{formatIsoDate(device.received_on)}</td>
               <td className="px-5 py-4">
-                <StatusBadge status={device.status} />
+                <StatusBadge status={device.status} unpriced={!device.price} />
               </td>
             </tr>
           ))}
@@ -170,23 +182,36 @@ function DeviceCards({ devices }: { devices: Device[] }) {
             to={`/stock/${device.id}`}
             className="border-line bg-surface active:bg-surface-raised block rounded-2xl border p-4"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
+            <div className="flex items-start gap-3">
+              <DeviceThumb color={device.color} />
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold">{deviceName(device)}</p>
-                <p className="text-fg-muted text-sm">{deviceDetails(device)}</p>
+                <p className="text-fg-muted flex flex-wrap items-center gap-x-2 text-sm">
+                  {deviceSpecs(device)}
+                  {device.battery_health && <BatteryIndicator percent={device.battery_health} />}
+                </p>
               </div>
-              <StatusBadge status={device.status} />
+              <StatusBadge status={device.status} unpriced={!device.price} />
             </div>
             <div className="mt-4 flex items-end justify-between gap-3">
-              <p className="text-fg-muted font-mono text-xs">{device.imei}</p>
-              <p className="text-accent text-lg font-semibold tabular-nums">
-                {formatPrice(device)}
+              <ImeiText value={device.imei} className="text-fg-muted" />
+              <p className="text-accent text-lg font-semibold">
+                <Price device={device} />
               </p>
             </div>
           </Link>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Precio de venta, o un guion si todavía no tiene (el estado ya lo avisa). */
+function Price({ device }: { device: Device }) {
+  return device.price && device.price_currency ? (
+    <Money amount={device.price} currency={device.price_currency} />
+  ) : (
+    <span className="text-fg-muted">—</span>
   )
 }
 

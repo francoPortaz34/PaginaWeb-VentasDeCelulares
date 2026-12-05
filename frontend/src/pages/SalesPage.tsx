@@ -52,18 +52,11 @@ export function SalesPage() {
         (state.data.length === 0 ? (
           <EmptyState
             message={query ? 'No hay ventas que coincidan.' : 'Todavía no hay ventas registradas.'}
+            action={query ? undefined : { to: '/ventas/nueva', label: 'Registrar venta' }}
           />
         ) : (
           <SalesList sales={state.data} />
         ))}
-
-      <ButtonLink
-        to="/ventas/nueva"
-        aria-label="Nueva venta"
-        className="fixed right-4 bottom-24 z-10 size-14 rounded-full !px-0 shadow-lg shadow-black/40 md:hidden"
-      >
-        <Plus className="size-6" aria-hidden />
-      </ButtonLink>
     </>
   )
 }

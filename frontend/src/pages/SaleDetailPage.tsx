@@ -6,7 +6,9 @@ import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
-import { deviceDetails, deviceName } from '../devices/format'
+import { BatteryIndicator } from '../devices/BatteryIndicator'
+import { deviceDetails, deviceName, deviceSpecs } from '../devices/format'
+import { ImeiText } from '../devices/ImeiText'
 import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { getSale, voidSale, type Sale } from '../sales/api'
@@ -92,7 +94,7 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
             <Link to={`/stock/${sale.device.id}`} className="text-accent hover:text-accent-hover">
               {deviceName(sale.device)}
             </Link>
-            <span className="text-fg-muted block font-mono text-xs">{sale.device.imei}</span>
+            <ImeiText value={sale.device.imei} className="text-fg-muted block" />
           </Item>
           {sale.trade_in && (
             <Item label="Parte de pago">
@@ -102,11 +104,16 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
               >
                 {deviceName(sale.trade_in)}
               </Link>
-              <span className="text-fg-muted"> · {deviceDetails(sale.trade_in)}</span>
+              <span className="text-fg-muted"> · {deviceSpecs(sale.trade_in)}</span>
+              {sale.trade_in.battery_health && (
+                <span className="ml-2">
+                  <BatteryIndicator percent={sale.trade_in.battery_health} />
+                </span>
+              )}
               <span className="block tabular-nums">
                 Valor reconocido: {formatMoney(sale.trade_in.value, sale.currency)}
               </span>
-              <span className="text-fg-muted block font-mono text-xs">{sale.trade_in.imei}</span>
+              <ImeiText value={sale.trade_in.imei} className="text-fg-muted block" />
             </Item>
           )}
           <Item label="Costo del equipo">{formatMoney(sale.cost, sale.cost_currency)}</Item>
