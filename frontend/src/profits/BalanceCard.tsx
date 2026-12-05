@@ -35,13 +35,7 @@ export function BalanceCard({ range, kind, currency }: BalanceCardProps) {
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-xl">
-          <h2 className="font-semibold">Entradas y salidas de plata</h2>
-          <p className="text-fg-muted mt-1 text-sm">
-            La línea sube con lo que cobrás por ventas y baja con lo que invertís en equipos y pagás
-            en gastos.
-          </p>
-        </div>
+        <h2 className="font-semibold">Entradas y salidas de plata</h2>
         <BalanceStatus balance={last.balance} currency={currency} />
       </div>
 

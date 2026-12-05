@@ -8,11 +8,11 @@ import { PageHeader } from '../components/PageHeader'
 import { ProfitTrend } from '../components/ProfitTrend'
 import { StatCard } from '../components/StatCard'
 import { listDevices } from '../devices/api'
-import { formatMoney, todayIso } from '../lib/format'
+import { todayIso } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { marginOnRevenue, summarize } from '../profits/summary'
 import { listSales } from '../sales/api'
-import { isVoided, profitIn } from '../sales/format'
+import { isVoided } from '../sales/format'
 import { SalesList } from '../sales/SalesList'
 
 const RECENT_SALES = 5
@@ -36,7 +36,6 @@ export function HomePage() {
 
   const valid = monthSales.status === 'ready' ? monthSales.data.filter((s) => !isVoided(s)) : null
   const month = valid && summarize(valid, [], 'ARS')
-  const profitUsd = valid?.reduce((total, sale) => total + profitIn(sale, 'USD'), 0)
 
   return (
     <>
@@ -61,11 +60,6 @@ export function HomePage() {
                 margin={marginOnRevenue(month.profit, month.revenue)}
               />
             )
-          }
-          detail={
-            profitUsd === undefined
-              ? undefined
-              : `≈ ${formatMoney(profitUsd, 'USD')}${month?.revenue ? ' · % sobre lo facturado' : ''}`
           }
           icon={DollarSign}
         />

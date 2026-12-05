@@ -190,9 +190,6 @@ function ProfitsReport({
             margin={marginOnRevenue(summary.net, summary.revenue)}
           />
         </div>
-        {summary.revenue > 0 && (
-          <p className="text-fg-muted mt-2 text-xs">Porcentaje sobre lo facturado.</p>
-        )}
       </Card>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
