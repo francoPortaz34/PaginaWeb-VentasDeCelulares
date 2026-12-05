@@ -1,28 +1,54 @@
 /** Totales de un día, sin acumular, en la moneda pedida. */
 export interface BalanceDay {
   day: string
+  /** Costo de los equipos que ingresaron ese día (incluye los recibidos en parte de pago). */
   invested: string
+  /** Precio de las ventas de ese día. */
   collected: string
+  /** Gastos de ese día. */
+  spent: string
 }
 
-/** Valores acumulados desde el inicio del período hasta ese día. */
+/** Movimientos de un día, ya como números. */
+export interface DayMovements {
+  collected: number
+  invested: number
+  spent: number
+}
+
 export interface BalancePoint {
   day: string
-  invested: number
-  collected: number
-  /** Cobrado menos invertido: positivo = ya se recuperó lo invertido. */
+  /** Lo que pasó ese día. */
+  today: DayMovements
+  /** Lo acumulado desde el inicio del período hasta ese día. */
+  total: DayMovements
+  /** Cobrado menos invertido menos gastos, acumulado: positivo = se está ganando. */
   balance: number
 }
 
 export function accumulate(days: BalanceDay[]): BalancePoint[] {
-  let invested = 0
-  let collected = 0
+  const total: DayMovements = { collected: 0, invested: 0, spent: 0 }
   return days.map(({ day, ...amounts }) => {
-    invested += Number(amounts.invested)
-    collected += Number(amounts.collected)
-    return { day, invested, collected, balance: collected - invested }
+    const today = {
+      collected: Number(amounts.collected),
+      invested: Number(amounts.invested),
+      spent: Number(amounts.spent),
+    }
+    total.collected += today.collected
+    total.invested += today.invested
+    total.spent += today.spent
+    return {
+      day,
+      today,
+      total: { ...total },
+      balance: total.collected - total.invested - total.spent,
+    }
   })
 }
+
+/** Hubo ventas, ingreso de equipos o gastos ese día. */
+export const hasMovements = ({ collected, invested, spent }: DayMovements) =>
+  collected !== 0 || invested !== 0 || spent !== 0
 
 const STEP_FACTORS = [1, 2, 2.5, 5, 10]
 

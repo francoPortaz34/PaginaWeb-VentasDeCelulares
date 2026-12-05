@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatIsoDate, formatMoney, type Currency } from '../lib/format'
-import { niceTicks, type BalancePoint } from './balance'
+import { hasMovements, niceTicks, type BalancePoint } from './balance'
 
 const HEIGHT = 240
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 72 }
@@ -26,8 +26,10 @@ function showDateLabel(i: number, count: number, every: number): boolean {
 }
 
 /**
- * Balance acumulado (cobrado - invertido) día a día. Por encima del cero la línea
- * es verde (ya se recuperó lo invertido); por debajo, roja (falta recuperar).
+ * Balance acumulado (cobrado − invertido − gastos) día a día: sube con las ventas y
+ * baja con los equipos que ingresan y los gastos. Por encima del cero la línea es
+ * verde (ganando); por debajo, roja (falta recuperar). Los días con movimientos
+ * llevan un punto.
  */
 export function BalanceChart({ points, currency }: { points: BalancePoint[]; currency: Currency }) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
@@ -84,7 +86,7 @@ export function BalanceChart({ points, currency }: { points: BalancePoint[]; cur
           width={width}
           height={HEIGHT}
           role="img"
-          aria-label="Balance acumulado de lo cobrado menos lo invertido, día por día"
+          aria-label="Balance acumulado de lo cobrado menos lo invertido y los gastos, día por día. Usá las flechas para recorrer los días."
           tabIndex={0}
           onKeyDown={onKeyDown}
           onBlur={() => setActive(null)}
@@ -157,6 +159,22 @@ export function BalanceChart({ points, currency }: { points: BalancePoint[]; cur
             />
           </g>
 
+          <g pointerEvents="none">
+            {points.map(
+              (p, i) =>
+                hasMovements(p.today) && (
+                  <circle
+                    key={p.day}
+                    cx={x(i)}
+                    cy={y(p.balance)}
+                    r={3}
+                    className={`stroke-surface ${p.balance >= 0 ? 'fill-success' : 'fill-danger'}`}
+                    strokeWidth={1.5}
+                  />
+                ),
+            )}
+          </g>
+
           {point && active !== null && (
             <g pointerEvents="none">
               <line
@@ -195,7 +213,7 @@ export function BalanceChart({ points, currency }: { points: BalancePoint[]; cur
         <Tooltip
           point={point}
           currency={currency}
-          left={Math.min(Math.max(x(active) - 90, 0), Math.max(width - 180, 0))}
+          left={Math.min(Math.max(x(active) - 100, 0), Math.max(width - 200, 0))}
         />
       )}
     </div>
@@ -212,28 +230,40 @@ function Tooltip({
   left: number
 }) {
   const up = point.balance >= 0
+  const { collected, invested, spent } = point.today
+  const moves = [
+    { label: 'Ventas', sign: '+', value: collected, color: 'text-success' },
+    { label: 'Equipos', sign: '−', value: invested, color: 'text-danger' },
+    { label: 'Gastos', sign: '−', value: spent, color: 'text-danger' },
+  ].filter((move) => move.value !== 0)
+
   return (
     <div
       role="status"
-      className="border-line bg-canvas pointer-events-none absolute top-0 w-[180px] rounded-xl border p-3 text-xs shadow-lg shadow-black/40"
+      className="border-line bg-canvas pointer-events-none absolute top-0 w-[200px] rounded-xl border p-3 text-xs shadow-lg shadow-black/40"
       style={{ left }}
     >
       <p className="text-fg-muted">{formatIsoDate(point.day)}</p>
-      <p className="mt-1 flex items-center gap-2">
-        <span className={`h-0.5 w-3 rounded-full ${up ? 'bg-success' : 'bg-danger'}`} aria-hidden />
-        <span className="text-fg text-sm font-semibold tabular-nums">
+      {moves.length === 0 ? (
+        <p className="text-fg-muted mt-1">Sin movimientos</p>
+      ) : (
+        <dl className="mt-1 grid grid-cols-[1fr_auto] gap-y-1">
+          {moves.map(({ label, sign, value, color }) => (
+            <div key={label} className="contents">
+              <dt className="text-fg-muted">{label}</dt>
+              <dd className={`text-right font-medium tabular-nums ${color}`}>
+                {sign} {formatMoney(value, currency)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="border-line mt-2 border-t pt-2">
+        <p className="text-fg-muted">Balance acumulado</p>
+        <p className={`text-sm font-semibold tabular-nums ${up ? 'text-success' : 'text-danger'}`}>
           {formatMoney(point.balance, currency)}
-        </span>
-      </p>
-      <p className="text-fg-muted">{up ? 'Recuperado' : 'Falta recuperar'}</p>
-      <dl className="border-line mt-2 grid grid-cols-2 gap-y-1 border-t pt-2">
-        <dt className="text-fg-muted">Cobrado</dt>
-        <dd className="text-fg text-right tabular-nums">
-          {formatMoney(point.collected, currency)}
-        </dd>
-        <dt className="text-fg-muted">Invertido</dt>
-        <dd className="text-fg text-right tabular-nums">{formatMoney(point.invested, currency)}</dd>
-      </dl>
+        </p>
+      </div>
     </div>
   )
 }
