@@ -18,6 +18,7 @@ import { INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
 import { Money } from '../components/Money'
+import { ProfitTrend } from '../components/ProfitTrend'
 import { StatCard } from '../components/StatCard'
 import { todayIso, type Currency } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -29,7 +30,7 @@ import {
   type Period,
   type PeriodKind,
 } from '../profits/period'
-import { summarize } from '../profits/summary'
+import { marginOnRevenue, summarize } from '../profits/summary'
 import { listSales, type Sale } from '../sales/api'
 import { SalesList } from '../sales/SalesList'
 
@@ -176,13 +177,22 @@ function ProfitsReport({
           <p className="text-fg-muted text-sm font-medium">Ganancia neta del período</p>
           <ChartLine className="text-accent size-5" aria-hidden />
         </div>
-        <p
-          className={`mt-4 text-4xl font-semibold tracking-tight tabular-nums md:text-5xl ${
-            summary.net < 0 ? 'text-danger' : 'text-accent'
-          }`}
-        >
-          <Money amount={summary.net} currency={currency} />
-        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p
+            className={`text-4xl font-semibold tracking-tight tabular-nums md:text-5xl ${
+              summary.net < 0 ? 'text-danger' : 'text-accent'
+            }`}
+          >
+            <Money amount={summary.net} currency={currency} />
+          </p>
+          <ProfitTrend
+            profit={summary.net}
+            margin={marginOnRevenue(summary.net, summary.revenue)}
+          />
+        </div>
+        {summary.revenue > 0 && (
+          <p className="text-fg-muted mt-2 text-xs">Porcentaje sobre lo facturado.</p>
+        )}
       </Card>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

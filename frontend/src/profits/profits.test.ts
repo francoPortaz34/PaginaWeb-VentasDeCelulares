@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Expense } from '../expenses/api'
 import type { Sale } from '../sales/api'
 import { periodLabel, periodRange, shiftPeriod } from './period'
-import { summarize } from './summary'
+import { marginOnRevenue, summarize } from './summary'
 
 describe('periodRange', () => {
   it('día: solo esa fecha', () => {
@@ -108,5 +108,16 @@ describe('summarize', () => {
       expenses: 20000,
       net: -20000,
     })
+  })
+})
+
+describe('marginOnRevenue', () => {
+  it('es la ganancia sobre lo facturado, en %', () => {
+    expect(marginOnRevenue(180000, 1000000)).toBe(18)
+    expect(marginOnRevenue(-50000, 1000000)).toBe(-5)
+  })
+
+  it('sin facturación no hay porcentaje', () => {
+    expect(marginOnRevenue(-80000, 0)).toBeNull()
   })
 })

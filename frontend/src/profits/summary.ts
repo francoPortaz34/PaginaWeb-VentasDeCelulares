@@ -47,3 +47,11 @@ export function summarize(sales: Sale[], expenses: Expense[], currency: Currency
     net: profit - spent,
   }
 }
+
+/**
+ * Qué parte de lo facturado quedó de ganancia, en %: 180.000 sobre 1.000.000 → 18.
+ * null si no hubo facturación (no hay sobre qué calcularlo).
+ */
+export function marginOnRevenue(profit: number, revenue: number): number | null {
+  return revenue > 0 ? (profit / revenue) * 100 : null
+}
