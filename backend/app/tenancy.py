@@ -6,6 +6,7 @@ y su negocio (o la marca de administrador), dentro de la transacción del reques
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -31,6 +32,8 @@ class Membership:
     display_name: str
     business_name: str
     business_status: str
+    # Último día del último mes de suscripción pago.
+    paid_through: date | None
 
     @property
     def is_suspended(self) -> bool:
@@ -65,7 +68,7 @@ def _set_user(conn: psycopg.Connection, user_id: UUID) -> None:
 # Además fija el negocio para RLS (solo si el usuario es miembro de uno). La base
 # está lejos (~200 ms por viaje): todo se resuelve en un único viaje, ver find_membership.
 MEMBERSHIP_SQL = """
-    SELECT m.business_id, m.display_name, b.name, b.status,
+    SELECT m.business_id, m.display_name, b.name, b.status, b.paid_through,
            set_config('app.business_id', m.business_id::text, true)
     FROM members m JOIN businesses b ON b.id = m.business_id
     WHERE m.user_id = %s
@@ -82,7 +85,7 @@ def find_membership(conn: psycopg.Connection, user_id: UUID) -> Membership | Non
         _set_user(conn, user_id)
         cursor = conn.execute(MEMBERSHIP_SQL, (user_id,))
     row = cursor.fetchone()
-    return Membership(*row[:4]) if row else None
+    return Membership(*row[:5]) if row else None
 
 
 def get_membership(request: Request, user: CurrentUser) -> Membership | None:
@@ -97,17 +100,27 @@ class Tenant:
     business_id: UUID
 
 
-def get_tenant(request: Request, user: CurrentUser) -> Iterator[Tenant]:
-    """Una sola conexión por request: en una transacción, con el usuario y su negocio
-    fijados para RLS. Rechaza usuarios sin negocio y negocios suspendidos."""
+def _tenant(request: Request, user: AuthUser, *, allow_suspended: bool) -> Iterator[Tenant]:
     pool: ConnectionPool = request.app.state.pool
     with pool.connection() as conn:
         membership = find_membership(conn, user.id)
         if membership is None:
             raise HTTPException(status.HTTP_403_FORBIDDEN, NO_BUSINESS)
-        if membership.is_suspended:
+        if membership.is_suspended and not allow_suspended:
             raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
         yield Tenant(conn, membership.business_id)
+
+
+def get_tenant(request: Request, user: CurrentUser) -> Iterator[Tenant]:
+    """Una sola conexión por request: en una transacción, con el usuario y su negocio
+    fijados para RLS. Rechaza usuarios sin negocio y negocios suspendidos."""
+    yield from _tenant(request, user, allow_suspended=False)
+
+
+def get_account_tenant(request: Request, user: CurrentUser) -> Iterator[Tenant]:
+    """Como get_tenant, pero deja pasar al negocio suspendido: es lo único que puede
+    ver, para saber cuánto debe y cómo pagar ("Mi cuenta")."""
+    yield from _tenant(request, user, allow_suspended=True)
 
 
 def get_current_business_id(tenant: Annotated[Tenant, Depends(get_tenant)]) -> UUID:
@@ -135,3 +148,4 @@ def get_admin_connection(
 TenantConnection = Annotated[psycopg.Connection, Depends(get_tenant_connection)]
 AdminConnection = Annotated[psycopg.Connection, Depends(get_admin_connection)]
 BusinessId = Annotated[UUID, Depends(get_current_business_id)]
+AccountTenant = Annotated[Tenant, Depends(get_account_tenant)]

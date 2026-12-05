@@ -1,10 +1,14 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
 import psycopg
 from psycopg.rows import class_row
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
+
+from app.subscriptions.billing import Billing, billing, month_end, today_in_argentina
+from app.types import Currency
 
 BusinessStatus = Literal["active", "suspended"]
 
@@ -16,11 +20,20 @@ class BusinessOut(BaseModel):
     created_at: datetime
     owner_name: str | None
     owner_email: str | None
+    monthly_fee: Decimal | None
+    fee_currency: Currency
+    paid_through: date | None
+
+    @computed_field
+    @property
+    def billing(self) -> Billing:
+        return billing(self.paid_through, today_in_argentina())
 
 
 SELECT_SQL = """
     SELECT b.id, b.name, b.status, b.created_at,
-           m.display_name AS owner_name, m.email AS owner_email
+           m.display_name AS owner_name, m.email AS owner_email,
+           b.monthly_fee, b.fee_currency, b.paid_through
     FROM businesses b
     LEFT JOIN members m ON m.business_id = b.id AND m.role = 'owner'
 """
@@ -37,8 +50,10 @@ def get_business(conn: psycopg.Connection, business_id: UUID) -> BusinessOut | N
 
 
 def insert_business(conn: psycopg.Connection, name: str) -> UUID:
+    """El mes del alta va incluido: el primer vencimiento es el del mes siguiente."""
     return conn.execute(
-        "INSERT INTO businesses (name) VALUES (%s) RETURNING id", (name,)
+        "INSERT INTO businesses (name, paid_through) VALUES (%s, %s) RETURNING id",
+        (name, month_end(today_in_argentina())),
     ).fetchone()[0]
 
 

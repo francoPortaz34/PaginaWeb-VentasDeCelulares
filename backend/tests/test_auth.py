@@ -133,6 +133,7 @@ def test_owner_sees_only_its_business(client, db, owner):
 
 def test_me_for_owner(client, owner):
     me = client.get("/api/me", headers=auth(owner["token"])).json()
+    billing = me["business"].pop("billing")
 
     assert me == {
         "email": "owner@example.com",
@@ -140,6 +141,7 @@ def test_me_for_owner(client, owner):
         "is_admin": False,
         "business": {"name": "Celulares Centro", "status": "active"},
     }
+    assert billing["state"] in {"paid", "due", "overdue"}
 
 
 def test_user_without_business_cannot_use_the_app(client):

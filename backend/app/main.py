@@ -21,6 +21,7 @@ from app.expenses import router as expenses
 from app.frontend import mount_frontend
 from app.profits import router as profits
 from app.sales import router as sales
+from app.subscriptions import router as subscriptions
 
 
 def build_lifespan(settings: Settings):
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(sales.router, prefix="/api")
     app.include_router(expenses.router, prefix="/api")
     app.include_router(profits.router, prefix="/api")
+    app.include_router(subscriptions.router, prefix="/api")
 
     # En desarrollo el frontend lo sirve Vite; solo se monta si existe el build.
     if (settings.frontend_dist / "index.html").is_file():
