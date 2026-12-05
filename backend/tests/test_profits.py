@@ -6,6 +6,7 @@ import pytest
 from app.exchange_rates import repository as rates
 from app.exchange_rates.models import BCRA, DailyRate
 from tests.test_devices import OTHER_VALID_IMEI, device_payload
+from tests.test_expenses import expense_payload
 from tests.test_sales import sale_payload
 
 
@@ -27,6 +28,13 @@ def balance(api, since="2026-11-28", until="2026-11-30", currency="ARS"):
     )
     assert response.status_code == 200, response.text
     return {d["day"]: (d["invested"], d["collected"]) for d in response.json()}
+
+
+def spent(api, **params):
+    params = {"since": "2026-11-28", "until": "2026-11-30", **params}
+    response = api.get("/api/profits/balance", params=params)
+    assert response.status_code == 200, response.text
+    return {d["day"]: d["spent"] for d in response.json()}
 
 
 def test_balance_by_day_in_pesos(api, rate):
@@ -73,6 +81,23 @@ def test_only_devices_received_in_the_period(api, rate):
     api.post("/api/devices", json=device_payload(imei=OTHER_VALID_IMEI, received_on="2026-12-01"))
 
     assert sum(Decimal(i) for i, _ in balance(api).values()) == Decimal("640000.00")
+
+
+def test_expenses_count_on_their_day(api, rate):
+    api.post("/api/expenses", json=expense_payload(spent_on="2026-11-29", amount="800000"))
+    api.post(
+        "/api/expenses", json=expense_payload(spent_on="2026-11-29", amount="50", currency="USD")
+    )
+
+    assert spent(api) == {"2026-11-28": "0", "2026-11-29": "880000.00", "2026-11-30": "0"}
+    assert spent(api, currency="USD")["2026-11-29"] == "550.00"
+
+
+def test_voided_expenses_do_not_count(api, rate):
+    expense = api.post("/api/expenses", json=expense_payload(spent_on="2026-11-29")).json()
+    api.post(f"/api/expenses/{expense['id']}/void", json={})
+
+    assert spent(api)["2026-11-29"] == "0"
 
 
 @pytest.mark.parametrize(

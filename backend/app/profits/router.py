@@ -20,7 +20,7 @@ def balance(
     until: date,
     currency: Annotated[Currency, Query()] = "ARS",
 ) -> list[BalanceDay]:
-    """Invertido en equipos y cobrado por ventas, día por día, en la moneda pedida."""
+    """Invertido en equipos, cobrado por ventas y gastos, día por día, en la moneda pedida."""
     if until < since or (until - since).days >= MAX_DAYS:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Rango de fechas inválido")
     try:

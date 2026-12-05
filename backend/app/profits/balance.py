@@ -1,5 +1,5 @@
-"""Balance de inversión contra ventas: lo invertido en equipos que ingresaron en el
-período contra lo cobrado por ventas del período, día por día."""
+"""Balance del período, día por día: lo cobrado por ventas contra lo invertido en
+equipos que ingresaron y lo pagado en gastos."""
 
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -35,6 +35,13 @@ COLLECTED_SQL = """
       AND sold_on BETWEEN %(since)s AND %(until)s
 """
 
+SPENT_SQL = """
+    SELECT spent_on, amount, currency, exchange_rate
+    FROM expenses
+    WHERE business_id = %(business_id)s AND voided_at IS NULL
+      AND spent_on BETWEEN %(since)s AND %(until)s
+"""
+
 
 @dataclass(frozen=True)
 class Movement:
@@ -48,6 +55,7 @@ class BalanceDay(BaseModel):
     day: date
     invested: Decimal
     collected: Decimal
+    spent: Decimal
 
 
 class NoRateToConvert(Exception):
@@ -69,17 +77,20 @@ def _in(movement: Movement, currency: Currency) -> Decimal:
 def daily_balance(
     invested: list[Movement],
     collected: list[Movement],
+    spent: list[Movement],
     since: date,
     until: date,
     currency: Currency,
 ) -> list[BalanceDay]:
     """Totales por día (sin acumular) en `currency`, con todos los días del rango."""
-    days = {since + timedelta(n): [Decimal(0), Decimal(0)] for n in range((until - since).days + 1)}
-    for movement in invested:
-        days[movement.day][0] += _in(movement, currency)
-    for movement in collected:
-        days[movement.day][1] += _in(movement, currency)
-    return [BalanceDay(day=d, invested=i, collected=c) for d, (i, c) in days.items()]
+    days = {
+        since + timedelta(n): [Decimal(0), Decimal(0), Decimal(0)]
+        for n in range((until - since).days + 1)
+    }
+    for column, movements in enumerate((invested, collected, spent)):
+        for movement in movements:
+            days[movement.day][column] += _in(movement, currency)
+    return [BalanceDay(day=d, invested=i, collected=c, spent=s) for d, (i, c, s) in days.items()]
 
 
 def load_balance(
@@ -89,6 +100,7 @@ def load_balance(
     return daily_balance(
         _movements(conn, INVESTED_SQL, params),
         _movements(conn, COLLECTED_SQL, params),
+        _movements(conn, SPENT_SQL, params),
         since,
         until,
         currency,
