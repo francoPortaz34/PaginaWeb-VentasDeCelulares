@@ -8,11 +8,15 @@ import {
   type Business,
   type BusinessInput,
 } from '../admin/api'
+import { BILLING_LABELS, type BillingState } from '../account/format'
+import { BillingControls } from '../admin/BillingControls'
+import { PaymentSettingsCard } from '../admin/PaymentSettingsCard'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
+import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 export function AdminPage() {
@@ -26,6 +30,7 @@ export function AdminPage() {
       />
 
       <NewBusinessForm onCreated={reload} />
+      <PaymentSettingsCard />
 
       <h2 className="mt-10 mb-4 text-lg font-semibold">Comercios</h2>
       {state.status === 'loading' && <div className="bg-surface h-32 animate-pulse rounded-2xl" />}
@@ -35,13 +40,25 @@ export function AdminPage() {
           <EmptyState message="Todavía no hay comercios dados de alta." />
         ) : (
           <ul className="flex flex-col gap-3">
-            {state.data.map((business) => (
+            {sortByBilling(state.data).map((business) => (
               <BusinessRow key={business.id} business={business} onChange={reload} />
             ))}
           </ul>
         ))}
     </>
   )
+}
+
+// Primero los que deben, para cobrar sin buscar.
+const BILLING_ORDER: Record<BillingState, number> = { overdue: 0, due: 1, paid: 2 }
+
+const sortByBilling = (businesses: Business[]) =>
+  [...businesses].sort((a, b) => BILLING_ORDER[a.billing.state] - BILLING_ORDER[b.billing.state])
+
+const BILLING_STYLES: Record<BillingState, string> = {
+  paid: 'border-success/30 text-success',
+  due: 'border-accent/35 text-accent',
+  overdue: 'border-danger/40 text-danger',
 }
 
 const EMPTY: BusinessInput = { business_name: '', owner_name: '', owner_email: '' }
@@ -127,47 +144,68 @@ function BusinessRow({ business, onChange }: { business: Business; onChange: () 
   }
 
   return (
-    <li className="border-line bg-surface flex flex-col gap-4 rounded-2xl border p-5 md:flex-row md:items-center md:justify-between">
-      <div className="min-w-0">
-        <div className="flex items-center gap-3">
-          <p className="font-semibold">{business.name}</p>
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-              suspended ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'
-            }`}
-          >
-            {suspended ? 'Suspendido' : 'Activo'}
-          </span>
+    <li className="border-line bg-surface flex flex-col gap-4 rounded-2xl border p-5">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-semibold">{business.name}</p>
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                suspended ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'
+              }`}
+            >
+              {suspended ? 'Suspendido' : 'Activo'}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${BILLING_STYLES[business.billing.state]}`}
+            >
+              <span className="size-1.5 rounded-full bg-current" aria-hidden />
+              {BILLING_LABELS[business.billing.state]}
+            </span>
+          </div>
+          <p className="text-fg-muted mt-1 truncate text-sm">
+            {business.owner_name ?? 'Sin dueño'}
+            {business.owner_email ? ` · ${business.owner_email}` : ''} · alta el{' '}
+            {new Date(business.created_at).toLocaleDateString('es-AR')}
+          </p>
+          <p className="text-fg-muted mt-1 text-sm">
+            Cuota:{' '}
+            <span className="text-fg tabular-nums">
+              {business.monthly_fee
+                ? formatMoney(business.monthly_fee, business.fee_currency)
+                : 'a definir'}
+            </span>
+            {' · '}
+            {business.paid_through
+              ? `pagado hasta el ${formatIsoDate(business.paid_through)}`
+              : 'sin pagos'}
+          </p>
         </div>
-        <p className="text-fg-muted mt-1 truncate text-sm">
-          {business.owner_name ?? 'Sin dueño'}
-          {business.owner_email ? ` · ${business.owner_email}` : ''} · alta el{' '}
-          {new Date(business.created_at).toLocaleDateString('es-AR')}
-        </p>
-      </div>
 
-      <div className="flex shrink-0 gap-2">
-        {suspended ? (
-          <Button variant="secondary" onClick={() => run(reactivateBusiness)} disabled={busy}>
-            <Play className="size-4" aria-hidden />
-            Reactivar
-          </Button>
-        ) : confirming ? (
-          <>
-            <Button variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
-              Cancelar
+        <div className="flex shrink-0 gap-2">
+          {suspended ? (
+            <Button variant="secondary" onClick={() => run(reactivateBusiness)} disabled={busy}>
+              <Play className="size-4" aria-hidden />
+              Reactivar
             </Button>
-            <Button variant="danger" onClick={() => run(suspendBusiness)} disabled={busy}>
-              Confirmar suspensión
+          ) : confirming ? (
+            <>
+              <Button variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
+                Cancelar
+              </Button>
+              <Button variant="danger" onClick={() => run(suspendBusiness)} disabled={busy}>
+                Confirmar suspensión
+              </Button>
+            </>
+          ) : (
+            <Button variant="danger" onClick={() => setConfirming(true)}>
+              <Ban className="size-4" aria-hidden />
+              Suspender
             </Button>
-          </>
-        ) : (
-          <Button variant="danger" onClick={() => setConfirming(true)}>
-            <Ban className="size-4" aria-hidden />
-            Suspender
-          </Button>
-        )}
+          )}
+        </div>
       </div>
+      <BillingControls business={business} onChange={onChange} />
     </li>
   )
 }
