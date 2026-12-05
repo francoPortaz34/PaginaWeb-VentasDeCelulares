@@ -3,10 +3,10 @@ import { Link } from 'react-router'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { IphoneMark } from '../components/IphoneMark'
+import { Money } from '../components/Money'
 import { PageHeader } from '../components/PageHeader'
 import { StatCard } from '../components/StatCard'
 import { listDevices } from '../devices/api'
-import { DollarRateCard } from '../exchange-rates/DollarRateCard'
 import { formatMoney, todayIso } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { listSales } from '../sales/api'
@@ -43,9 +43,7 @@ export function HomePage() {
 
       <PageHeader title="Inicio" description="Resumen del mes en curso." />
 
-      <DollarRateCard />
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Ventas del mes"
           value={valid ? String(valid.length) : '—'}
@@ -53,7 +51,7 @@ export function HomePage() {
         />
         <StatCard
           label="Ganancia del mes"
-          value={profitArs === undefined ? '—' : formatMoney(profitArs, 'ARS')}
+          value={profitArs === undefined ? '—' : <Money amount={profitArs} currency="ARS" />}
           detail={profitUsd === undefined ? undefined : `≈ ${formatMoney(profitUsd, 'USD')}`}
           icon={DollarSign}
         />
@@ -77,6 +75,11 @@ export function HomePage() {
           <EmptyState
             message={
               recent.status === 'loading' ? 'Cargando…' : 'Todavía no hay ventas registradas.'
+            }
+            action={
+              recent.status === 'ready'
+                ? { to: '/ventas/nueva', label: 'Registrar la primera venta' }
+                : undefined
             }
           />
         )}

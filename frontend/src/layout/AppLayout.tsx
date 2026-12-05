@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import { IphoneMark } from '../components/IphoneMark'
+import { DollarRatePill } from '../exchange-rates/DollarRateBadge'
 import { BottomNav } from './BottomNav'
 import { Greeting } from './Greeting'
 import { SignOutButton } from './SignOutButton'
@@ -15,7 +16,10 @@ export function AppLayout() {
           <IphoneMark className="text-fg-muted h-6 shrink-0" />
           <Greeting />
         </div>
-        <SignOutButton compact />
+        <div className="flex shrink-0 items-center gap-1">
+          <DollarRatePill />
+          <SignOutButton compact />
+        </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-10">
