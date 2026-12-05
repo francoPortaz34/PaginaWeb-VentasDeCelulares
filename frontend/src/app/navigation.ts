@@ -34,3 +34,24 @@ export function navItemsFor(me: Me): readonly NavItem[] {
   const business = me.business?.status === 'active' ? BUSINESS_ITEMS : []
   return me.is_admin ? [...business, ADMIN_ITEM] : business
 }
+
+/** Secciones fijas en la barra del celular; el resto va en "Más". */
+const MOBILE_PRIMARY_PATHS = ['/', '/stock', '/ventas']
+
+/** Reparte las secciones del celular entre la barra y el menú "Más". */
+export function splitMobileNav(items: readonly NavItem[]): {
+  primary: NavItem[]
+  more: NavItem[]
+} {
+  return {
+    primary: items.filter((item) => MOBILE_PRIMARY_PATHS.includes(item.path)),
+    more: items.filter((item) => !MOBILE_PRIMARY_PATHS.includes(item.path)),
+  }
+}
+
+/** Altas que se ofrecen desde el botón central del celular. */
+export const CREATE_ACTIONS: readonly NavItem[] = [
+  { path: '/ventas/nueva', label: 'Nueva venta', icon: Receipt },
+  { path: '/stock/nuevo', label: 'Cargar equipo', icon: Smartphone },
+  { path: '/gastos/nuevo', label: 'Registrar gasto', icon: BanknoteArrowDown },
+]

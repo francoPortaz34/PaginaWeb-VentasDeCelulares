@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import type { Me } from '../auth/context'
+import { navItemsFor, splitMobileNav } from './navigation'
+
+const owner: Me = {
+  email: 'local@example.com',
+  name: 'Local',
+  is_admin: false,
+  business: { name: 'Local', status: 'active' },
+}
+
+describe('splitMobileNav', () => {
+  it('deja Inicio, Stock y Ventas en la barra y el resto en "Más"', () => {
+    const { primary, more } = splitMobileNav(navItemsFor(owner))
+    expect(primary.map((item) => item.label)).toEqual(['Inicio', 'Stock', 'Ventas'])
+    expect(more.map((item) => item.label)).toEqual([
+      'Gastos',
+      'Ganancias',
+      'Clientes',
+      'Proveedores',
+    ])
+  })
+
+  it('un administrador sin negocio solo tiene el panel', () => {
+    const admin: Me = { ...owner, is_admin: true, business: null }
+    const { primary, more } = splitMobileNav(navItemsFor(admin))
+    expect(primary).toEqual([])
+    expect(more.map((item) => item.label)).toEqual(['Admin'])
+  })
+})
