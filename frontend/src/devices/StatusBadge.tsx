@@ -1,18 +1,31 @@
 import type { DeviceStatus } from './api'
 import { STATUS_LABELS } from './format'
 
-const STYLES: Record<DeviceStatus, string> = {
-  available: 'bg-success/10 text-success',
-  sold: 'bg-accent/10 text-accent',
-  retired: 'bg-fg-muted/10 text-fg-muted',
+type BadgeKind = DeviceStatus | 'unpriced'
+
+const STYLES: Record<BadgeKind, string> = {
+  available: 'border-success/30 text-success',
+  unpriced: 'border-accent/35 text-accent',
+  sold: 'border-fg-muted/30 text-fg',
+  retired: 'border-line text-fg-muted',
 }
 
-export function StatusBadge({ status }: { status: DeviceStatus }) {
+const LABELS: Record<BadgeKind, string> = { ...STATUS_LABELS, unpriced: 'Sin precio' }
+
+interface StatusBadgeProps {
+  status: DeviceStatus
+  /** Un equipo disponible sin precio se marca aparte: no se puede vender. */
+  unpriced?: boolean
+}
+
+export function StatusBadge({ status, unpriced = false }: StatusBadgeProps) {
+  const kind: BadgeKind = status === 'available' && unpriced ? 'unpriced' : status
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap ${STYLES[kind]}`}
     >
-      {STATUS_LABELS[status]}
+      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      {LABELS[kind]}
     </span>
   )
 }

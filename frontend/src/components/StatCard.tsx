@@ -1,9 +1,10 @@
 import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Card } from './Card'
 
 interface StatCardProps {
   label: string
-  value: string
+  value: ReactNode
   /** Dato secundario debajo del valor, por ejemplo el equivalente en otra moneda. */
   detail?: string
   icon: LucideIcon

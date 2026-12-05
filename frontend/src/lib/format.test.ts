@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { formatIsoDate, parseAmount } from './format'
+import { formatIsoDate, moneyParts, parseAmount } from './format'
+
+describe('moneyParts', () => {
+  it('separa símbolo, parte entera y centavos', () => {
+    expect(moneyParts(2840000, 'ARS')).toEqual({
+      symbol: '$',
+      integer: '2.840.000',
+      decimals: ',00',
+    })
+  })
+
+  it('deja el signo negativo junto al símbolo', () => {
+    expect(moneyParts('-1234.5', 'USD')).toEqual({
+      symbol: '-US$',
+      integer: '1.234',
+      decimals: ',50',
+    })
+  })
+})
 
 describe('parseAmount', () => {
   it.each([

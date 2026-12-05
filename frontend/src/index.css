@@ -23,6 +23,7 @@
 
   --color-danger: #f87171;
   --color-success: #4ade80;
+  --color-warning: #f5b14c;
 }
 
 @layer base {

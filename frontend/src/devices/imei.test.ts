@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValidImei } from './imei'
+import { imeiGroups, isValidImei } from './imei'
 
 describe('isValidImei', () => {
   it.each(['356938035643809', '353918104588765', '862470063015780'])('acepta %s', (imei) => {
@@ -13,5 +13,15 @@ describe('isValidImei', () => {
     ['35693803564380a', 'letras'],
   ])('rechaza %s (%s)', (imei) => {
     expect(isValidImei(imei)).toBe(false)
+  })
+})
+
+describe('imeiGroups', () => {
+  it('parte el IMEI en bloques de 2-6-6-1', () => {
+    expect(imeiGroups('352098123456789')).toEqual(['35', '209812', '345678', '9'])
+  })
+
+  it('deja entero lo que no tiene 15 dígitos', () => {
+    expect(imeiGroups('12345')).toEqual(['12345'])
   })
 })

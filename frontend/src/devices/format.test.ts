@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deviceDetails, deviceName, formatPrice } from './format'
+import { colorTint, deviceDetails, deviceName, deviceSpecs, formatPrice } from './format'
 
 describe('deviceName', () => {
   it('en un iPhone muestra solo el modelo', () => {
@@ -29,5 +29,28 @@ describe('formatPrice', () => {
   it('muestra el precio o avisa que no tiene', () => {
     expect(formatPrice({ price: '550.00', price_currency: 'USD' })).toMatch(/550,00/)
     expect(formatPrice({ price: null, price_currency: null })).toBe('Sin precio')
+  })
+})
+
+describe('deviceSpecs', () => {
+  it('capacidad y color, sin la batería', () => {
+    expect(deviceSpecs({ storage_gb: 256, color: 'Azul' })).toBe('256 GB · Azul')
+    expect(deviceSpecs({ storage_gb: 128, color: null })).toBe('128 GB')
+  })
+})
+
+describe('colorTint', () => {
+  it('reconoce el color sin importar mayúsculas ni tildes', () => {
+    expect(colorTint('AZUL')).toBe(colorTint('azul'))
+    expect(colorTint('Púrpura')).toBe(colorTint('morado'))
+  })
+
+  it('prefiere el nombre más específico', () => {
+    expect(colorTint('Titanio negro')).not.toBe(colorTint('Titanio natural'))
+    expect(colorTint('Verde azulado')).not.toBe(colorTint('Verde'))
+  })
+
+  it('usa un gris neutro si no hay color o no se reconoce', () => {
+    expect(colorTint(null)).toBe(colorTint('Turquesa fluo'))
   })
 })

@@ -71,7 +71,7 @@ function StatusActions({ device, onChange }: { device: Device; onChange: () => v
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <StatusBadge status={device.status} />
+      <StatusBadge status={device.status} unpriced={!device.price} />
       {isSellable(device) && !confirming && (
         <ButtonLink to={`/ventas/nueva?equipo=${device.id}`}>
           <Receipt className="size-4" aria-hidden />

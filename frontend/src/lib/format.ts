@@ -10,6 +10,30 @@ export function formatMoney(amount: number | string, currency: Currency): string
   return formatters[currency].format(Number(amount))
 }
 
+export interface MoneyParts {
+  /** "-$" o "US$": signo y símbolo de la moneda. */
+  symbol: string
+  /** "2.840.000" */
+  integer: string
+  /** ",00" */
+  decimals: string
+}
+
+/** El monto partido en piezas, para mostrar el símbolo y los centavos más chicos. */
+export function moneyParts(amount: number | string, currency: Currency): MoneyParts {
+  const parts = formatters[currency].formatToParts(Number(amount))
+  const join = (...types: Intl.NumberFormatPartTypes[]) =>
+    parts
+      .filter((part) => types.includes(part.type))
+      .map((part) => part.value)
+      .join('')
+  return {
+    symbol: join('minusSign', 'currency'),
+    integer: join('integer', 'group'),
+    decimals: join('decimal', 'fraction'),
+  }
+}
+
 export function formatArs(amount: number): string {
   return formatMoney(amount, 'ARS')
 }
