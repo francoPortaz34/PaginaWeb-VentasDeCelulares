@@ -1,4 +1,4 @@
-import { getJson } from '../api/client'
+import { getJson, putJson } from '../api/client'
 import type { Currency } from '../lib/format'
 import type { Billing } from './format'
 
@@ -33,3 +33,4 @@ export interface Account {
 }
 
 export const getAccount = () => getJson<Account>('/account')
+export const renameBusiness = (name: string) => putJson<{ name: string }>('/account/name', { name })

@@ -76,6 +76,37 @@ def test_me_includes_the_billing_state(client, db, owner):  # noqa: F811
     assert me["business"]["billing"]["state"] == "overdue"
 
 
+def test_owner_renames_the_business(client, owner):  # noqa: F811
+    response = client.put(
+        "/api/account/name", headers=auth(owner["token"]), json={"name": "  iPhone Store  "}
+    )
+
+    assert response.json() == {"name": "iPhone Store"}
+    account = client.get("/api/account", headers=auth(owner["token"])).json()
+    assert account["business_name"] == "iPhone Store"
+
+
+def test_business_name_is_required(client, owner):  # noqa: F811
+    response = client.put("/api/account/name", headers=auth(owner["token"]), json={"name": "  "})
+
+    assert response.status_code == 422
+
+
+def test_renaming_only_touches_the_own_business_name(db, owner):  # noqa: F811
+    """La función no deja cambiar otro negocio ni nada más que el nombre."""
+    from tests.test_schema import create_business
+
+    other = create_business(db, "Otro")
+    as_api(db, business_id=owner["business"], user_id=owner["user_id"])
+
+    db.execute("SELECT rename_current_business('Nuevo')")
+
+    db.execute("RESET ROLE")
+    names = dict(db.execute("SELECT id, name FROM businesses").fetchall())
+    assert names[owner["business"]] == "Nuevo"
+    assert names[other] == "Otro"
+
+
 # Administración ----------------------------------------------------------------------
 
 

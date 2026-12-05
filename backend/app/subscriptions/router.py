@@ -14,7 +14,7 @@ from app.subscriptions import repository
 from app.subscriptions.billing import Billing, billing, month_start, today_in_argentina
 from app.subscriptions.repository import Payment, PaymentSettings, Subscription
 from app.tenancy import AccountTenant, AdminConnection
-from app.types import Currency, Money, OptionalText
+from app.types import Currency, Money, OptionalText, RequiredText
 
 router = APIRouter(tags=["subscriptions"])
 
@@ -40,6 +40,20 @@ def account(tenant: AccountTenant) -> AccountOut:
         payments=repository.list_payments(tenant.conn, tenant.business_id),
         payment_settings=repository.get_payment_settings(tenant.conn),
     )
+
+
+class BusinessNameIn(BaseModel):
+    name: RequiredText
+
+
+class BusinessNameOut(BaseModel):
+    name: str
+
+
+@router.put("/account/name")
+def rename_business(data: BusinessNameIn, tenant: AccountTenant) -> BusinessNameOut:
+    """Nombre del negocio: el que sale en los comprobantes."""
+    return BusinessNameOut(name=repository.rename_current_business(tenant.conn, data.name))
 
 
 # Administración -------------------------------------------------------------------

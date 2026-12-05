@@ -101,3 +101,8 @@ def update_payment_settings(conn: psycopg.Connection, data: PaymentSettings) -> 
             " RETURNING alias, cbu, holder, whatsapp",
             data.model_dump(),
         ).fetchone()
+
+
+def rename_current_business(conn: psycopg.Connection, name: str) -> str:
+    """Cambia el nombre del negocio fijado en la transacción (ver migración 0012)."""
+    return conn.execute("SELECT rename_current_business(%s)", (name,)).fetchone()[0]

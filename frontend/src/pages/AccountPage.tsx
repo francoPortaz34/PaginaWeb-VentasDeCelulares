@@ -1,9 +1,11 @@
-import { Check, Copy, MessageCircle, ShieldAlert } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { getAccount, type Account, type PaymentSettings } from '../account/api'
+import { Check, Copy, MessageCircle, Save, ShieldAlert } from 'lucide-react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { getAccount, renameBusiness, type Account, type PaymentSettings } from '../account/api'
 import { BILLING_LABELS, monthTitle, whatsappLink, type BillingState } from '../account/format'
+import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
+import { Field, INPUT_CLASS } from '../components/Field'
 import { Money } from '../components/Money'
 import { PageHeader } from '../components/PageHeader'
 import { formatIsoDate, formatMoney } from '../lib/format'
@@ -30,6 +32,8 @@ export function AccountPage() {
 
 function AccountDetails({ account }: { account: Account }) {
   const { billing } = account
+  // Se actualiza al guardarlo, sin volver a cargar la pantalla.
+  const [businessName, setBusinessName] = useState(account.business_name)
   const pending = billing.state !== 'paid'
 
   return (
@@ -47,10 +51,12 @@ function AccountDetails({ account }: { account: Account }) {
         </Card>
       )}
 
+      <BusinessNameForm name={businessName} onSaved={setBusinessName} />
+
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-fg-muted text-sm">{account.business_name}</p>
+            <p className="text-fg-muted text-sm">{businessName}</p>
             <h2 className="mt-1 text-lg font-semibold">Suscripción mensual</h2>
           </div>
           <span
@@ -87,7 +93,7 @@ function AccountDetails({ account }: { account: Account }) {
 
       <HowToPay
         settings={account.payment_settings}
-        businessName={account.business_name}
+        businessName={businessName}
         month={billing.next_month}
       />
 
@@ -204,5 +210,61 @@ function CopyRow({ label, value, mono = false }: { label: string; value: string;
         {copied ? 'Copiado' : 'Copiar'}
       </button>
     </div>
+  )
+}
+
+function BusinessNameForm({ name, onSaved }: { name: string; onSaved: (name: string) => void }) {
+  const [value, setValue] = useState(name)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  const changed = value.trim() !== name
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault()
+    setBusy(true)
+    setMessage(null)
+    try {
+      const saved = await renameBusiness(value.trim())
+      setValue(saved.name)
+      onSaved(saved.name)
+      setMessage({ ok: true, text: 'Nombre guardado.' })
+    } catch {
+      setMessage({ ok: false, text: 'No se pudo guardar el nombre.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card>
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-1 md:flex-row md:items-start md:gap-3"
+      >
+        <div className="flex-1">
+          <Field
+            label="Nombre de tu negocio"
+            error={message && !message.ok ? message.text : null}
+            hint={message?.ok ? message.text : undefined}
+          >
+            {({ id, describedBy }) => (
+              <input
+                id={id}
+                value={value}
+                maxLength={80}
+                onChange={(e) => setValue(e.target.value)}
+                aria-describedby={describedBy}
+                autoComplete="organization"
+                className={INPUT_CLASS}
+              />
+            )}
+          </Field>
+        </div>
+        <Button type="submit" disabled={busy || !value.trim() || !changed} className="md:mt-7">
+          <Save className="size-4" aria-hidden />
+          {busy ? 'Guardando…' : 'Guardar'}
+        </Button>
+      </form>
+    </Card>
   )
 }
