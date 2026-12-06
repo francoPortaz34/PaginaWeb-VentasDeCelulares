@@ -24,7 +24,8 @@ notify() {
     curl -fsS -m 10 --retry 3 --data-raw "${2:-}" "$HEALTHCHECK_URL$1" >/dev/null || true
 }
 
-trap 'notify /fail "falló en la línea $LINENO"' ERR
+partial=""
+trap 'rm -f -- "$partial"; notify /fail "falló en la línea $LINENO"' ERR
 notify /start
 
 today="$(TZ=America/Argentina/Buenos_Aires date +%F)"
@@ -56,6 +57,9 @@ prune semanal "$KEEP_WEEKLY"
 # Copia fuera del servidor. "copy" nunca borra en Drive lo que falta acá; las
 # copias viejas se borran por antigüedad (van a la papelera de Drive).
 rclone copy "$BACKUP_DIR" "$RCLONE_REMOTE" --include 'gestion-*.sql.gz.age'
+# Las dos carpetas tienen que existir en Drive aunque todavía no haya copias de un tipo.
+rclone mkdir "$RCLONE_REMOTE/diario"
+rclone mkdir "$RCLONE_REMOTE/semanal"
 rclone delete "$RCLONE_REMOTE/diario" --min-age "$((KEEP_DAILY + 1))d"
 rclone delete "$RCLONE_REMOTE/semanal" --min-age "$((KEEP_WEEKLY * 7 + 1))d"
 

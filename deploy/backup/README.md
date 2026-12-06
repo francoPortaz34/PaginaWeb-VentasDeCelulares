@@ -40,10 +40,15 @@ Crear una cuenta en https://healthchecks.io con tu Gmail y un check nuevo:
 
 ```bash
 # Programas: pg_dump 17 (el repositorio oficial de PostgreSQL), age y rclone.
-apt install -y postgresql-common age
+apt install -y postgresql-common unzip
 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
 apt install -y postgresql-client-17
 curl https://rclone.org/install.sh | bash
+
+# age oficial: el de Ubuntu 22.04 (1.0.0) no entiende las claves age1pq… que genera el age actual.
+curl -fsSL -o /tmp/age.tar.gz "https://dl.filippo.io/age/latest?for=linux/amd64"
+tar xzf /tmp/age.tar.gz -C /tmp
+install -m 755 /tmp/age/age /tmp/age/age-keygen /usr/local/bin/
 
 # Usuario propio, sin login, y la carpeta de backups.
 useradd --system --home-dir /var/lib/gestion-backup --create-home --shell /usr/sbin/nologin gestion-backup
@@ -67,17 +72,25 @@ HEALTHCHECK_URL=https://hc-ping.com/...
 
 ### 5. Google Drive
 
+El acceso compartido de rclone a Drive deja de funcionar en 2026: hace falta uno propio, en https://console.cloud.google.com (proyecto `gestion-backup`):
+
+- Habilitar **Google Drive API**.
+- **Google Auth Platform**: público **Externo**; en la marca, página principal `https://gestioncelulares.com`, política de privacidad `https://gestioncelulares.com/privacidad` y dominio autorizado `gestioncelulares.com`, sin logo.
+- **Público → Publicar app** (en modo "Prueba" Google corta el acceso cada 7 días). No pide verificación.
+- **Clientes → Crear cliente**: tipo **App de escritorio**. Guardar el ID y el secreto.
+
 En el servidor, como el usuario de backup:
 
 ```bash
-sudo -u gestion-backup rclone config
+sudo -u gestion-backup -H rclone config
 ```
 
 - `n` (nuevo remote), nombre `gdrive`, tipo `drive`.
-- `client_id` y `client_secret` vacíos.
+- `client_id` y `client_secret`: los del cliente propio.
 - scope: `drive.file` (rclone solo ve lo que sube él).
-- `Use web browser to automatically authenticate?` → `n`. Te da un comando `rclone authorize "drive" "…"`.
-- En tu PC: `winget install Rclone.Rclone`, correr ese comando, aceptar en el navegador con tu cuenta de Google y pegar en el servidor el token que devuelve.
+- `Use web browser to automatically authenticate?` → `n`. Te da un comando `rclone authorize "drive" "…"`: **se corre en tu PC**, no en el servidor.
+- En tu PC: `winget install Rclone.Rclone`, abrir otra ventana de PowerShell, correr ese comando y aceptar en el navegador ("app no verificada" → Configuración avanzada → Ir a gestion-backup).
+- Pegar en el servidor, en `config_token>`, el texto que queda entre `--->` y `<---End paste`.
 
 ### 6. Activar y probar
 
@@ -88,7 +101,7 @@ systemctl enable --now gestion-backup.timer
 
 systemctl start gestion-backup.service      # un backup ahora, para probar
 journalctl -u gestion-backup -n 30 --no-pager
-sudo -u gestion-backup rclone ls gdrive:gestion-backups
+sudo -u gestion-backup -H rclone ls gdrive:gestion-backups
 systemctl list-timers gestion-backup.timer  # próxima ejecución
 ```
 
