@@ -69,3 +69,5 @@ cd ../backend && uv sync --no-dev && uv run uvicorn app.main:app --host 127.0.0.
 ```
 
 Las claves van en variables de entorno o en `backend/.env`, nunca en el repositorio.
+
+Los backups diarios de la base (cifrados, a Google Drive) se instalan con [deploy/backup](deploy/backup/README.md).

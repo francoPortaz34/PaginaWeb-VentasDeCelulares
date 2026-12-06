@@ -1,0 +1,20 @@
+[Unit]
+Description=Backup de la base de Gestión de iPhone a Google Drive
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=gestion-backup
+Group=gestion-backup
+EnvironmentFile=/etc/gestion/backup.env
+ExecStart=/bin/bash /opt/gestion/deploy/backup/gestion-backup.sh
+UMask=0077
+Nice=10
+
+# Solo puede escribir sus backups y la configuración de rclone (que renueva el token).
+ProtectSystem=strict
+ReadWritePaths=/var/backups/gestion /var/lib/gestion-backup
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

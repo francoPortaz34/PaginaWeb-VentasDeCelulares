@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup diario de la base de Gestión de iPhone
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 America/Argentina/Buenos_Aires
+RandomizedDelaySec=10min
+# Si el servidor estaba apagado a esa hora, corre apenas arranca.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
