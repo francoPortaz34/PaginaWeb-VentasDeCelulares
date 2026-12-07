@@ -18,6 +18,7 @@ from app.exchange_rates import router as exchange_rates
 from app.exchange_rates.bcra import BcraClient
 from app.exchange_rates.scheduler import run_periodic_sync
 from app.expenses import router as expenses
+from app.exports import router as exports
 from app.frontend import mount_frontend
 from app.profits import router as profits
 from app.sales import router as sales
@@ -69,6 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(expenses.router, prefix="/api")
     app.include_router(profits.router, prefix="/api")
     app.include_router(subscriptions.router, prefix="/api")
+    app.include_router(exports.router, prefix="/api")
 
     # En desarrollo el frontend lo sirve Vite; solo se monta si existe el build.
     if (settings.frontend_dist / "index.html").is_file():
