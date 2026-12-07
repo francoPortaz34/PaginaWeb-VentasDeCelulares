@@ -44,3 +44,124 @@
     @apply bg-accent text-accent-fg;
   }
 }
+
+/*
+ * Animaciones de la pantalla de ingreso. Todas se desactivan si el sistema
+ * pide reducir el movimiento (ver el bloque del final).
+ */
+@layer components {
+  /* Resplandor y sombra del iPhone 3D, que aparecen cuando aterriza. */
+  .phone-glow {
+    animation: fade-in 1.6s ease-out 1.2s both;
+  }
+
+  .phone-shadow {
+    animation: shadow-in 1.4s ease-out 1.2s both;
+  }
+
+  /* Contenido que aparece subiendo; `-late` espera a que aterrice el iPhone. */
+  .enter-up {
+    animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .enter-up-late {
+    animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.4s both;
+  }
+
+  /* Resplandores dorados que se mueven lento detrás de todo. */
+  .backdrop-glow {
+    animation: glow-drift 18s ease-in-out infinite alternate;
+  }
+
+  .backdrop-glow-alt {
+    animation: glow-drift-alt 22s ease-in-out infinite alternate;
+  }
+
+  /* Brillo que recorre un botón cada tanto. */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.4) 50%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    animation: shine 4.5s ease-in-out 3s infinite;
+    pointer-events: none;
+  }
+
+  .shine:disabled::after {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shadow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes glow-drift {
+  from {
+    transform: translate(-10%, -8%) scale(1);
+  }
+  to {
+    transform: translate(12%, 10%) scale(1.2);
+  }
+}
+
+@keyframes glow-drift-alt {
+  from {
+    transform: translate(10%, 8%) scale(1.15);
+  }
+  to {
+    transform: translate(-12%, -6%) scale(0.95);
+  }
+}
+
+@keyframes shine {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-glow,
+  .phone-shadow,
+  .enter-up,
+  .enter-up-late,
+  .backdrop-glow,
+  .backdrop-glow-alt {
+    animation: none;
+  }
+
+  .shine::after {
+    display: none;
+  }
+}
