@@ -21,11 +21,14 @@ export function StepIndicator({ titles, current, onSelect }: StepIndicatorProps)
             aria-current={index === current ? 'step' : undefined}
             className="flex w-full flex-col gap-2 text-left disabled:cursor-default"
           >
-            <span
-              className={`h-1 rounded-full transition-colors ${
-                index <= current ? 'bg-accent' : 'bg-line'
-              }`}
-            />
+            {/* La barra dorada se llena de izquierda a derecha al avanzar. */}
+            <span className="bg-line h-1 overflow-hidden rounded-full">
+              <span
+                className={`bg-accent block h-full origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none ${
+                  index <= current ? 'scale-x-100' : 'scale-x-0'
+                }`}
+              />
+            </span>
             <span
               className={`text-xs font-medium ${index === current ? 'text-fg' : 'text-fg-muted'}`}
             >

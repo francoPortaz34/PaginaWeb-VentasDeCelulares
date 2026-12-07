@@ -6,6 +6,7 @@ import { Card } from '../components/Card'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { MoneyField } from '../components/MoneyField'
 import { StepIndicator } from '../components/StepIndicator'
+import { StepTransition } from '../components/StepTransition'
 import { formatMoney } from '../lib/format'
 import type { DeviceInput } from './api'
 import {
@@ -82,11 +83,13 @@ export function DeviceForm({ initialValues, submitLabel, onSubmit }: DeviceFormP
       <StepIndicator titles={STEPS.map((s) => s.title)} current={step} onSelect={setStep} />
 
       <Card className="mt-6">
-        <h2 className="mb-6 text-lg font-semibold">{STEPS[step].title}</h2>
-        {step === 0 && <EquipmentStep values={values} errors={errors} set={set} />}
-        {step === 1 && <ImeiStep values={values} errors={errors} set={set} />}
-        {step === 2 && <PricesStep values={values} errors={errors} set={set} />}
-        {step === 3 && <DetailsStep values={values} errors={errors} set={set} />}
+        <StepTransition step={step}>
+          <h2 className="mb-6 text-lg font-semibold">{STEPS[step].title}</h2>
+          {step === 0 && <EquipmentStep values={values} errors={errors} set={set} />}
+          {step === 1 && <ImeiStep values={values} errors={errors} set={set} />}
+          {step === 2 && <PricesStep values={values} errors={errors} set={set} />}
+          {step === 3 && <DetailsStep values={values} errors={errors} set={set} />}
+        </StepTransition>
 
         {formError && (
           <p role="alert" className="text-danger mt-2 text-sm">

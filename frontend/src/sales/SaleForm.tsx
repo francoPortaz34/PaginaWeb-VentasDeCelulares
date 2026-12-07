@@ -19,6 +19,7 @@ import { MoneyField } from '../components/MoneyField'
 import { SearchInput } from '../components/SearchInput'
 import { Segmented } from '../components/Segmented'
 import { StepIndicator } from '../components/StepIndicator'
+import { StepTransition } from '../components/StepTransition'
 import { listCustomers } from '../customers/api'
 import { listDevices, type Device } from '../devices/api'
 import { BatteryIndicator } from '../devices/BatteryIndicator'
@@ -118,22 +119,24 @@ export function SaleForm({ initialValues, onSubmit }: SaleFormProps) {
       <StepIndicator titles={STEPS.map((s) => s.title)} current={step} onSelect={setStep} />
 
       <Card className="mt-6">
-        <h2 className="mb-6 text-lg font-semibold">{STEPS[step].title}</h2>
-        {step === 0 && (
-          <DeviceStep
-            selected={values.device}
-            error={errors.device}
-            onSelect={(device) => {
-              set('device', device)
-              update({
-                price: device.price?.replace('.', ',') ?? '',
-                currency: device.price_currency ?? 'USD',
-              })
-            }}
-          />
-        )}
-        {step === 1 && <CustomerStep values={values} errors={errors} set={set} update={update} />}
-        {step === 2 && <PaymentStep values={values} errors={errors} set={set} />}
+        <StepTransition step={step}>
+          <h2 className="mb-6 text-lg font-semibold">{STEPS[step].title}</h2>
+          {step === 0 && (
+            <DeviceStep
+              selected={values.device}
+              error={errors.device}
+              onSelect={(device) => {
+                set('device', device)
+                update({
+                  price: device.price?.replace('.', ',') ?? '',
+                  currency: device.price_currency ?? 'USD',
+                })
+              }}
+            />
+          )}
+          {step === 1 && <CustomerStep values={values} errors={errors} set={set} update={update} />}
+          {step === 2 && <PaymentStep values={values} errors={errors} set={set} />}
+        </StepTransition>
 
         {formError && (
           <p role="alert" className="text-danger mt-2 text-sm">
