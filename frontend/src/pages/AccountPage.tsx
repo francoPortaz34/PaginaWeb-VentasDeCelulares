@@ -1,14 +1,27 @@
-import { Check, Copy, MessageCircle, Save, ShieldAlert } from 'lucide-react'
+import { Check, Copy, FileSpreadsheet, MessageCircle, Save, ShieldAlert } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { getAccount, renameBusiness, type Account, type PaymentSettings } from '../account/api'
-import { BILLING_LABELS, monthTitle, whatsappLink, type BillingState } from '../account/format'
+import {
+  downloadExport,
+  getAccount,
+  renameBusiness,
+  type Account,
+  type PaymentSettings,
+} from '../account/api'
+import {
+  BILLING_LABELS,
+  exportFileName,
+  monthTitle,
+  whatsappLink,
+  type BillingState,
+} from '../account/format'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { Money } from '../components/Money'
 import { PageHeader } from '../components/PageHeader'
-import { formatIsoDate, formatMoney } from '../lib/format'
+import { formatIsoDate, formatMoney, todayIso } from '../lib/format'
+import { downloadFile } from '../sales/receipt'
 import { useAsync } from '../lib/useAsync'
 
 const STATE_STYLES: Record<BillingState, string> = {
@@ -96,6 +109,8 @@ function AccountDetails({ account }: { account: Account }) {
         businessName={businessName}
         month={billing.next_month}
       />
+
+      <ExportCard businessName={businessName} />
 
       <Card>
         <h2 className="font-semibold">Pagos registrados</h2>
@@ -210,6 +225,42 @@ function CopyRow({ label, value, mono = false }: { label: string; value: string;
         {copied ? 'Copiado' : 'Copiar'}
       </button>
     </div>
+  )
+}
+
+function ExportCard({ businessName }: { businessName: string }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+
+  const handleDownload = async () => {
+    setBusy(true)
+    setError(false)
+    try {
+      const blob = await downloadExport()
+      downloadFile(new File([blob], exportFileName(businessName, todayIso()), { type: blob.type }))
+    } catch {
+      setError(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card>
+      <h2 className="font-semibold">Tus datos</h2>
+      <p className="text-fg-muted mt-1 text-sm">
+        Descargá todo lo que cargaste en un Excel: stock, ventas, gastos y clientes.
+      </p>
+      <Button type="button" onClick={handleDownload} disabled={busy} className="mt-4">
+        <FileSpreadsheet className="size-4" aria-hidden />
+        {busy ? 'Preparando…' : 'Descargar mis datos (Excel)'}
+      </Button>
+      {error && (
+        <p role="alert" className="text-danger mt-3 text-sm">
+          No se pudo descargar. Probá de nuevo en un momento.
+        </p>
+      )}
+    </Card>
   )
 }
 

@@ -42,3 +42,12 @@ export function whatsappLink(phone: string, businessName: string, month: string)
   const text = `Hola, soy de ${businessName}. Te paso el comprobante de pago de ${monthLabel(month)}.`
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
 }
+
+/** "Celulares Centro - 2026-12-07.xlsx", sin los caracteres que Windows no acepta en un nombre. */
+export function exportFileName(businessName: string, isoDate: string): string {
+  const safe = businessName
+    .replace(/[\\/:*?"<>|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return `${safe || 'Mis datos'} - ${isoDate}.xlsx`
+}

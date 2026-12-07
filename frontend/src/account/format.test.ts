@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthLabel, monthTitle, whatsappLink } from './format'
+import { exportFileName, monthLabel, monthTitle, whatsappLink } from './format'
 
 describe('monthLabel', () => {
   it('nombra el mes sin depender de la zona horaria', () => {
@@ -22,5 +22,20 @@ describe('whatsappLink', () => {
     expect(decodeURIComponent(link.split('text=')[1])).toBe(
       'Hola, soy de Celulares Centro. Te paso el comprobante de pago de diciembre de 2026.',
     )
+  })
+})
+
+describe('exportFileName', () => {
+  it('usa el nombre del negocio y la fecha', () => {
+    expect(exportFileName('Celulares Centro', '2026-12-07')).toBe(
+      'Celulares Centro - 2026-12-07.xlsx',
+    )
+  })
+
+  it('saca los caracteres que no puede tener un archivo', () => {
+    expect(exportFileName('iPhone/Store\\: "Centro"', '2026-12-07')).toBe(
+      'iPhone Store Centro - 2026-12-07.xlsx',
+    )
+    expect(exportFileName(' ?? ', '2026-12-07')).toBe('Mis datos - 2026-12-07.xlsx')
   })
 })
