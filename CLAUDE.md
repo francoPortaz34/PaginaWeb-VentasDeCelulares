@@ -76,7 +76,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `exchange_rates/` | Dólar BCRA: descarga (`bcra.py`), tarea periódica (`scheduler.py`) y `GET /latest` |
 | `profits/` | `GET /profits/balance` |
 | `exports/` | `GET /account/export.xlsx`: Excel con stock, ventas, gastos y clientes (openpyxl) |
-| `api/health.py` | `GET /api/health` |
+| `api/health.py` | `GET /api/health`: la app y la base responden (lo consulta UptimeRobot) |
 
 Los tests están en `backend/tests/`, uno por módulo, y corren contra el Postgres de Docker en `127.0.0.1:5433`.
 
