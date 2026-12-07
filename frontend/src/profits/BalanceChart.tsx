@@ -141,8 +141,11 @@ export function BalanceChart({ points, currency }: { points: BalancePoint[]; cur
           <g clipPath={`url(#${clipId}-up)`} className="fill-success stroke-success">
             <path d={area} fillOpacity={0.1} stroke="none" />
             <path
+              key={line} // Vuelve a dibujarse cuando cambian los datos.
               d={line}
+              pathLength={1}
               fill="none"
+              className="draw-line"
               strokeWidth={2}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -151,8 +154,11 @@ export function BalanceChart({ points, currency }: { points: BalancePoint[]; cur
           <g clipPath={`url(#${clipId}-down)`} className="fill-danger stroke-danger">
             <path d={area} fillOpacity={0.1} stroke="none" />
             <path
+              key={line} // Vuelve a dibujarse cuando cambian los datos.
               d={line}
+              pathLength={1}
               fill="none"
+              className="draw-line"
               strokeWidth={2}
               strokeLinejoin="round"
               strokeLinecap="round"

@@ -39,7 +39,7 @@ export function AdminPage() {
         (state.data.length === 0 ? (
           <EmptyState message="Todavía no hay comercios dados de alta." />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="stagger flex flex-col gap-3">
             {sortByBilling(state.data).map((business) => (
               <BusinessRow key={business.id} business={business} onChange={reload} />
             ))}

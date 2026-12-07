@@ -66,7 +66,7 @@ function SalesTable({ sales, options }: { sales: Sale[]; options: ListOptions })
             <th className="px-5 py-3 text-right font-medium">Ganancia</th>
           </tr>
         </thead>
-        <tbody className="divide-line divide-y">
+        <tbody className="stagger divide-line divide-y">
           {sales.map((sale) => (
             <tr
               key={sale.id}
@@ -111,7 +111,7 @@ function SalesTable({ sales, options }: { sales: Sale[]; options: ListOptions })
 function SalesCards({ sales, options }: { sales: Sale[]; options: ListOptions }) {
   const { showCustomer, profitCurrency } = options
   return (
-    <ul className="flex flex-col gap-3 md:hidden">
+    <ul className="stagger flex flex-col gap-3 md:hidden">
       {sales.map((sale) => (
         <li key={sale.id}>
           <Link

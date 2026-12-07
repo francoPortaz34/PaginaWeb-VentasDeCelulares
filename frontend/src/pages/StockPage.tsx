@@ -125,7 +125,7 @@ function DeviceTable({ devices }: { devices: Device[] }) {
             <th className="px-5 py-3 font-medium">Estado</th>
           </tr>
         </thead>
-        <tbody className="divide-line divide-y">
+        <tbody className="stagger divide-line divide-y">
           {devices.map((device) => (
             <tr
               key={device.id}
@@ -175,7 +175,7 @@ function DeviceTable({ devices }: { devices: Device[] }) {
 
 function DeviceCards({ devices }: { devices: Device[] }) {
   return (
-    <ul className="flex flex-col gap-3 md:hidden">
+    <ul className="stagger flex flex-col gap-3 md:hidden">
       {devices.map((device) => (
         <li key={device.id}>
           <Link

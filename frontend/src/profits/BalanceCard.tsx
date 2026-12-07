@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, Table2 } from 'lucide-react'
 import { useState } from 'react'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
-import { Money } from '../components/Money'
+import { CountUpMoney } from '../components/Money'
 import { formatIsoDate, formatMoney, type Currency } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { getBalance } from './api'
@@ -93,7 +93,7 @@ function Totals({ totals, currency }: { totals: DayMovements; currency: Currency
     { label: 'Gastos', sign: '−', value: totals.spent, color: 'text-danger' },
   ]
   return (
-    <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+    <dl className="stagger mt-5 grid gap-3 sm:grid-cols-3">
       {items.map(({ label, sign, value, color }) => (
         <div key={label} className="border-line bg-canvas/40 rounded-xl border px-4 py-3">
           <dt className="text-fg-muted text-xs font-medium">{label}</dt>
@@ -101,7 +101,7 @@ function Totals({ totals, currency }: { totals: DayMovements; currency: Currency
             <span className={`mr-1 ${color}`} aria-hidden>
               {sign}
             </span>
-            <Money amount={value} currency={currency} />
+            <CountUpMoney amount={value} currency={currency} />
           </dd>
         </div>
       ))}
@@ -124,7 +124,7 @@ function BalanceStatus({ balance, currency }: { balance: number; currency: Curre
         {recovered ? 'Ganando' : 'Todavía no recupera lo invertido'}
       </p>
       <p className="mt-2 text-2xl font-semibold tracking-tight">
-        <Money amount={balance} currency={currency} />
+        <CountUpMoney amount={balance} currency={currency} />
       </p>
     </div>
   )

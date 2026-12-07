@@ -76,7 +76,7 @@ function CustomersTable({ customers }: { customers: CustomerSummary[] }) {
             <th className="px-5 py-3 font-medium">Última compra</th>
           </tr>
         </thead>
-        <tbody className="divide-line divide-y">
+        <tbody className="stagger divide-line divide-y">
           {customers.map((customer) => (
             <tr
               key={customer.id}
@@ -107,7 +107,7 @@ function CustomersTable({ customers }: { customers: CustomerSummary[] }) {
 
 function CustomersCards({ customers }: { customers: CustomerSummary[] }) {
   return (
-    <ul className="flex flex-col gap-3 md:hidden">
+    <ul className="stagger flex flex-col gap-3 md:hidden">
       {customers.map((customer) => (
         <li key={customer.id}>
           <Link

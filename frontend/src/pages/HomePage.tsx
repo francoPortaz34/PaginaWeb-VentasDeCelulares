@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { IphoneMark } from '../components/IphoneMark'
-import { Money } from '../components/Money'
+import { CountUpMoney, CountUpNumber } from '../components/Money'
 import { PageHeader } from '../components/PageHeader'
 import { ProfitTrend } from '../components/ProfitTrend'
 import { StatCard } from '../components/StatCard'
@@ -44,15 +44,15 @@ export function HomePage() {
 
       <PageHeader title="Inicio" description="Resumen del mes en curso." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stagger grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Ventas del mes"
-          value={valid ? String(valid.length) : '—'}
+          value={valid ? <CountUpNumber value={valid.length} /> : '—'}
           icon={Receipt}
         />
         <StatCard
           label="Ganancia del mes"
-          value={month ? <Money amount={month.profit} currency="ARS" /> : '—'}
+          value={month ? <CountUpMoney amount={month.profit} currency="ARS" /> : '—'}
           badge={
             month && (
               <ProfitTrend
@@ -65,7 +65,9 @@ export function HomePage() {
         />
         <StatCard
           label="Equipos disponibles"
-          value={available.status === 'ready' ? String(available.data.length) : '—'}
+          value={
+            available.status === 'ready' ? <CountUpNumber value={available.data.length} /> : '—'
+          }
           icon={Smartphone}
         />
       </div>

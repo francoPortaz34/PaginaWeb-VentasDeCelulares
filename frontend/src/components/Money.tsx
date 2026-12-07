@@ -1,4 +1,5 @@
 import { moneyParts, type Currency } from '../lib/format'
+import { useCountUp } from '../lib/useCountUp'
 
 interface MoneyProps {
   amount: number | string
@@ -19,4 +20,14 @@ export function Money({ amount, currency, className = '' }: MoneyProps) {
       <span className="text-[0.65em] opacity-60">{decimals}</span>
     </span>
   )
+}
+
+/** Monto que cuenta hasta su valor al aparecer y al cambiar (tarjetas de resumen). */
+export function CountUpMoney({ amount, ...props }: MoneyProps) {
+  return <Money amount={useCountUp(Number(amount))} {...props} />
+}
+
+/** Número entero que cuenta hasta su valor, como las cantidades de los resúmenes. */
+export function CountUpNumber({ value }: { value: number }) {
+  return <>{Math.round(useCountUp(value))}</>
 }

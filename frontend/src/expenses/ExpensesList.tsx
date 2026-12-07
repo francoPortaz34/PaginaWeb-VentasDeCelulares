@@ -21,7 +21,7 @@ function Amount({ expense }: { expense: Expense }) {
 /** Gastos como filas que llevan al detalle. Los anulados se muestran atenuados. */
 export function ExpensesList({ expenses }: { expenses: Expense[] }) {
   return (
-    <ul className="border-line divide-line divide-y overflow-hidden rounded-2xl border">
+    <ul className="stagger border-line divide-line divide-y overflow-hidden rounded-2xl border">
       {expenses.map((expense) => (
         <li key={expense.id}>
           <Link

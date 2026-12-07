@@ -103,6 +103,118 @@
   }
 }
 
+/*
+ * Animaciones dentro de la app: cortas y sobrias, para no molestar en el uso
+ * diario. También se desactivan con "reducir movimiento".
+ */
+@layer components {
+  /* Cada pantalla entra con un fundido corto. */
+  .enter-page {
+    animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* Los hijos entran uno tras otro (hasta 10; el resto, con el último). */
+  .stagger > * {
+    animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(min(var(--i, 10), 10) * 45ms);
+  }
+
+  /* Paso de un formulario: entra desde el lado hacia el que se avanza. */
+  .enter-step {
+    animation: slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .enter-step-back {
+    animation: slide-in-back 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Línea de un gráfico que se dibuja de izquierda a derecha. */
+  .draw-line {
+    stroke-dasharray: 1;
+    animation: draw-line 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  /* Aviso de "guardado": entra, espera y se va. */
+  .toast {
+    animation:
+      toast-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both,
+      toast-out 0.35s ease-in 2.6s forwards;
+  }
+
+  .toast-check {
+    stroke-dasharray: 1;
+    animation: draw-line 0.5s ease-out 0.25s both;
+  }
+}
+
+.stagger > :nth-child(1) {
+  --i: 0;
+}
+.stagger > :nth-child(2) {
+  --i: 1;
+}
+.stagger > :nth-child(3) {
+  --i: 2;
+}
+.stagger > :nth-child(4) {
+  --i: 3;
+}
+.stagger > :nth-child(5) {
+  --i: 4;
+}
+.stagger > :nth-child(6) {
+  --i: 5;
+}
+.stagger > :nth-child(7) {
+  --i: 6;
+}
+.stagger > :nth-child(8) {
+  --i: 7;
+}
+.stagger > :nth-child(9) {
+  --i: 8;
+}
+.stagger > :nth-child(10) {
+  --i: 9;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -157,11 +269,28 @@
   .enter-up,
   .enter-up-late,
   .backdrop-glow,
-  .backdrop-glow-alt {
+  .backdrop-glow-alt,
+  .enter-page,
+  .stagger > *,
+  .enter-step,
+  .enter-step-back,
+  .draw-line,
+  .toast-check {
     animation: none;
+  }
+
+  /* El aviso igual tiene que irse: solo se desvanece, sin moverse. */
+  .toast {
+    animation: toast-fade 0.3s ease-in 2.6s forwards;
   }
 
   .shine::after {
     display: none;
+  }
+}
+
+@keyframes toast-fade {
+  to {
+    opacity: 0;
   }
 }

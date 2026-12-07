@@ -17,7 +17,7 @@ import { ExpensesList } from '../expenses/ExpensesList'
 import { INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
 import { Segmented } from '../components/Segmented'
-import { Money } from '../components/Money'
+import { CountUpMoney, CountUpNumber } from '../components/Money'
 import { ProfitTrend } from '../components/ProfitTrend'
 import { StatCard } from '../components/StatCard'
 import { todayIso, type Currency } from '../lib/format'
@@ -183,7 +183,7 @@ function ProfitsReport({
               summary.net < 0 ? 'text-danger' : 'text-accent'
             }`}
           >
-            <Money amount={summary.net} currency={currency} />
+            <CountUpMoney amount={summary.net} currency={currency} />
           </p>
           <ProfitTrend
             profit={summary.net}
@@ -192,22 +192,22 @@ function ProfitsReport({
         </div>
       </Card>
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Ventas" value={String(summary.sales)} icon={Receipt} />
+      <div className="stagger mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Ventas" value={<CountUpNumber value={summary.sales} />} icon={Receipt} />
         <StatCard
           label="Facturación"
-          value={<Money amount={summary.revenue} currency={currency} />}
+          value={<CountUpMoney amount={summary.revenue} currency={currency} />}
           icon={Wallet}
         />
         <StatCard
           label="Ganancia bruta"
-          value={<Money amount={summary.profit} currency={currency} />}
+          value={<CountUpMoney amount={summary.profit} currency={currency} />}
           detail={summary.margin === null ? undefined : `${summary.margin.toFixed(0)}% sobre costo`}
           icon={TrendingUp}
         />
         <StatCard
           label="Gastos"
-          value={<Money amount={summary.expenses} currency={currency} />}
+          value={<CountUpMoney amount={summary.expenses} currency={currency} />}
           icon={BanknoteArrowDown}
         />
       </div>
