@@ -15,6 +15,7 @@ import { NewDevicePage } from '../pages/NewDevicePage'
 import { NewExpensePage } from '../pages/NewExpensePage'
 import { NewSalePage } from '../pages/NewSalePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { PrivacyPage } from '../pages/PrivacyPage'
 import { ProfitsPage } from '../pages/ProfitsPage'
 import { SuppliersPage } from '../pages/SuppliersPage'
 import { SaleDetailPage } from '../pages/SaleDetailPage'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
   { path: 'ingresar', element: <LoginPage /> },
   { path: 'recuperar', element: <ForgotPasswordPage /> },
   { path: 'definir-clave', element: <SetPasswordPage /> },
+  { path: 'privacidad', element: <PrivacyPage /> },
   {
     element: (
       <RequireAuth>

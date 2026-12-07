@@ -76,6 +76,9 @@ export function LoginPage() {
       >
         Olvidé mi contraseña
       </Link>
+      <Link to="/privacidad" className="text-fg-muted hover:text-fg mt-3 block text-center text-xs">
+        Política de privacidad
+      </Link>
     </AuthLayout>
   )
 }
