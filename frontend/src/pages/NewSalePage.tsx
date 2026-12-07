@@ -6,6 +6,7 @@ import { useAsync } from '../lib/useAsync'
 import { registerSale } from '../sales/api'
 import { emptySaleValues } from '../sales/form'
 import { SaleForm } from '../sales/SaleForm'
+import { withFlash } from '../layout/flash'
 
 export function NewSalePage() {
   const navigate = useNavigate()
@@ -33,7 +34,7 @@ export function NewSalePage() {
         initialValues={emptySaleValues(preselected)}
         onSubmit={async (data) => {
           const sale = await registerSale(data)
-          navigate(`/ventas/${sale.id}`, { replace: true })
+          navigate(`/ventas/${sale.id}`, withFlash('Venta registrada', { replace: true }))
         }}
       />
     </>

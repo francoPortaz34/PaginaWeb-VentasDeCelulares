@@ -12,6 +12,7 @@ import { isExpenseVoided } from '../expenses/format'
 import { valuesFromExpense } from '../expenses/form'
 import { formatIsoDate, formatMoney } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { withFlash } from '../layout/flash'
 
 export function ExpenseDetailPage() {
   const { id = '' } = useParams()
@@ -45,7 +46,7 @@ export function ExpenseDetailPage() {
               submitLabel="Guardar cambios"
               onSubmit={async (data) => {
                 await updateExpense(id, data)
-                navigate('/gastos')
+                navigate('/gastos', withFlash('Cambios guardados'))
               }}
             />
             <VoidExpense expenseId={state.data.id} onVoided={reload} />

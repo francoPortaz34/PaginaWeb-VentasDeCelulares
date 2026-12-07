@@ -10,6 +10,7 @@ import { deviceDetails, deviceName, isSellable } from '../devices/format'
 import { valuesFromDevice } from '../devices/form'
 import { StatusBadge } from '../devices/StatusBadge'
 import { useAsync } from '../lib/useAsync'
+import { withFlash } from '../layout/flash'
 
 export function EditDevicePage() {
   const { id = '' } = useParams()
@@ -45,7 +46,7 @@ export function EditDevicePage() {
             submitLabel="Guardar cambios"
             onSubmit={async (data) => {
               await updateDevice(id, data)
-              navigate('/stock')
+              navigate('/stock', withFlash('Cambios guardados'))
             }}
           />
         </>

@@ -1,13 +1,16 @@
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { IphoneMark } from '../components/IphoneMark'
 import { DollarRatePill } from '../exchange-rates/DollarRateBadge'
 import { BillingBanner } from './BillingBanner'
 import { BottomNav } from './BottomNav'
 import { Greeting } from './Greeting'
+import { SavedToast } from './SavedToast'
 import { SignOutButton } from './SignOutButton'
 import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
+  const { pathname } = useLocation()
+
   return (
     <div className="min-h-dvh md:pl-64">
       <Sidebar />
@@ -25,10 +28,14 @@ export function AppLayout() {
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-10">
         <BillingBanner />
-        <Outlet />
+        {/* La clave hace que cada pantalla nueva entre con su animación. */}
+        <div key={pathname} className="enter-page">
+          <Outlet />
+        </div>
       </main>
 
       <BottomNav />
+      <SavedToast />
     </div>
   )
 }

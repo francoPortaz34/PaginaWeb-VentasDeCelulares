@@ -3,6 +3,7 @@ import { PageHeader } from '../components/PageHeader'
 import { createExpense } from '../expenses/api'
 import { ExpenseForm } from '../expenses/ExpenseForm'
 import { emptyExpenseValues } from '../expenses/form'
+import { withFlash } from '../layout/flash'
 
 export function NewExpensePage() {
   const navigate = useNavigate()
@@ -15,7 +16,7 @@ export function NewExpensePage() {
         submitLabel="Guardar gasto"
         onSubmit={async (data) => {
           await createExpense(data)
-          navigate('/gastos')
+          navigate('/gastos', withFlash('Gasto registrado'))
         }}
       />
     </>

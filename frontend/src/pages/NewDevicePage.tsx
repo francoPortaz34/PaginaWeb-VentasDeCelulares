@@ -3,6 +3,7 @@ import { PageHeader } from '../components/PageHeader'
 import { createDevice } from '../devices/api'
 import { DeviceForm } from '../devices/DeviceForm'
 import { emptyValues } from '../devices/form'
+import { withFlash } from '../layout/flash'
 
 export function NewDevicePage() {
   const navigate = useNavigate()
@@ -15,7 +16,7 @@ export function NewDevicePage() {
         submitLabel="Guardar equipo"
         onSubmit={async (data) => {
           await createDevice(data)
-          navigate('/stock')
+          navigate('/stock', withFlash('Equipo guardado'))
         }}
       />
     </>
