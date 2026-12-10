@@ -96,7 +96,7 @@ Los tests están en `backend/tests/`, uno por módulo, y corren contra el Postgr
 | `api/client.ts` | `fetch` con la sesión; al guardar (POST/PUT) limpia la caché |
 | `lib/` | Formato de montos y fechas, `queryCache` + `useAsync` (muestra datos guardados al instante y los refresca) |
 | `components/` | Piezas comunes: `Button`, `Field`, `MoneyField`, `Segmented`, `StepIndicator`, `IphoneMark` (símbolo de la app) |
-| `devices/` | `DeviceForm` (4 pasos), `IphoneFields` (también lo usa la parte de pago), IMEI, modelos de iPhone |
+| `devices/` | `DeviceForm` (4 pasos), `IphoneFields` (también lo usa la parte de pago), IMEI, modelos de iPhone, lector del código de barras del IMEI con la cámara (`ImeiScanner`, ZXing, se carga al abrirlo) |
 | `sales/` | `SaleForm` (Equipo → Cliente → Pago, con parte de pago), lista y comprobante (compartir/descargar) |
 | `expenses/`, `customers/`, `profits/`, `exchange-rates/`, `suppliers/` | API y componentes de cada sección |
 
