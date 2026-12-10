@@ -24,6 +24,7 @@ import {
 } from './form'
 import { ENACOM_IMEI_URL, IMEI_LENGTH } from './imei'
 import { IphoneFields } from './IphoneFields'
+import { ScanImeiButton } from './ScanImeiButton'
 import { SupplierPicker } from '../suppliers/SupplierPicker'
 
 interface DeviceFormProps {
@@ -153,7 +154,7 @@ function ImeiStep({ values, errors, set }: StepProps) {
       hint={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="tabular-nums">
-            {values.imei.length}/{IMEI_LENGTH} dígitos · Marcá *#06# en el equipo para verlo
+            {values.imei.length}/{IMEI_LENGTH} dígitos · Escaneá la caja o marcá *#06# en el equipo
           </span>
           <a
             href={ENACOM_IMEI_URL}
@@ -168,24 +169,27 @@ function ImeiStep({ values, errors, set }: StepProps) {
       }
     >
       {({ id, describedBy }) => (
-        <div className="relative">
-          <input
-            id={id}
-            value={values.imei}
-            onChange={(e) => set('imei', e.target.value.replace(/\D/g, '').slice(0, IMEI_LENGTH))}
-            aria-invalid={!!liveError}
-            aria-describedby={describedBy}
-            inputMode="numeric"
-            autoComplete="off"
-            autoFocus
-            className={`${INPUT_CLASS} pr-12 font-mono text-lg tracking-widest`}
-          />
-          {valid && (
-            <CircleCheck
-              className="text-success absolute top-1/2 right-4 size-5 -translate-y-1/2"
-              aria-label="IMEI válido"
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <input
+              id={id}
+              value={values.imei}
+              onChange={(e) => set('imei', e.target.value.replace(/\D/g, '').slice(0, IMEI_LENGTH))}
+              aria-invalid={!!liveError}
+              aria-describedby={describedBy}
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus
+              className={`${INPUT_CLASS} pr-12 font-mono text-lg tracking-widest`}
             />
-          )}
+            {valid && (
+              <CircleCheck
+                className="text-success absolute top-1/2 right-4 size-5 -translate-y-1/2"
+                aria-label="IMEI válido"
+              />
+            )}
+          </div>
+          <ScanImeiButton onScan={(imei) => set('imei', imei)} />
         </div>
       )}
     </Field>

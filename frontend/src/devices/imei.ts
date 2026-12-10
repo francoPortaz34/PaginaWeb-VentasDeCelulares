@@ -25,4 +25,15 @@ export function imeiGroups(imei: string): string[] {
   return [imei.slice(0, 2), imei.slice(2, 8), imei.slice(8, 14), imei.slice(14)]
 }
 
+/**
+ * IMEI leído de un código de barras o QR, o null si el código no es un IMEI.
+ * La etiqueta de la caja trae varios códigos (número de serie, EID, IMEI, UPC):
+ * solo vale un número de 15 dígitos con dígito verificador correcto, aunque venga
+ * con texto alrededor ("IMEI 356938035643809").
+ */
+export function imeiFromBarcode(text: string): string | null {
+  const candidates = text.match(/(?<!\d)\d{15}(?!\d)/g) ?? []
+  return candidates.find(isValidImei) ?? null
+}
+
 export const ENACOM_IMEI_URL = 'https://imei.enacom.gob.ar/'

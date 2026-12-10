@@ -28,6 +28,7 @@ import { deviceName, deviceSpecs, formatPrice, isSellable } from '../devices/for
 import { ImeiText } from '../devices/ImeiText'
 import { IMEI_LENGTH } from '../devices/imei'
 import { IphoneFields, type IphoneField } from '../devices/IphoneFields'
+import { ScanImeiButton } from '../devices/ScanImeiButton'
 import { useLatestRate } from '../exchange-rates/useLatestRate'
 import { formatIsoDate, formatMoney, parseAmount } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -529,19 +530,22 @@ function TradeInFields({ values, errors, set }: StepProps) {
 
       <Field label="IMEI" error={errors.trade_in_imei} hint="Marcá *#06# en el equipo para verlo">
         {({ id, describedBy }) => (
-          <input
-            id={id}
-            value={values.trade_in_imei}
-            onChange={(e) =>
-              set('trade_in_imei', e.target.value.replace(/\D/g, '').slice(0, IMEI_LENGTH))
-            }
-            aria-invalid={!!errors.trade_in_imei}
-            aria-describedby={describedBy}
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="15 dígitos"
-            className={`${INPUT_CLASS} font-mono tracking-wider`}
-          />
+          <div className="flex gap-2">
+            <input
+              id={id}
+              value={values.trade_in_imei}
+              onChange={(e) =>
+                set('trade_in_imei', e.target.value.replace(/\D/g, '').slice(0, IMEI_LENGTH))
+              }
+              aria-invalid={!!errors.trade_in_imei}
+              aria-describedby={describedBy}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="15 dígitos"
+              className={`${INPUT_CLASS} font-mono tracking-wider`}
+            />
+            <ScanImeiButton onScan={(imei) => set('trade_in_imei', imei)} />
+          </div>
         )}
       </Field>
 

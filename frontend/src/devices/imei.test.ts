@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { imeiGroups, isValidImei } from './imei'
+import { imeiFromBarcode, imeiGroups, isValidImei } from './imei'
 
 describe('isValidImei', () => {
   it.each(['356938035643809', '353918104588765', '862470063015780'])('acepta %s', (imei) => {
@@ -23,5 +23,22 @@ describe('imeiGroups', () => {
 
   it('deja entero lo que no tiene 15 dígitos', () => {
     expect(imeiGroups('12345')).toEqual(['12345'])
+  })
+})
+
+describe('imeiFromBarcode', () => {
+  it('acepta el código de barras del IMEI, solo o con texto alrededor', () => {
+    expect(imeiFromBarcode('356938035643809')).toBe('356938035643809')
+    expect(imeiFromBarcode('IMEI: 356938035643809')).toBe('356938035643809')
+  })
+
+  it.each([
+    ['F2LXK0ABHG7F', 'número de serie'],
+    ['89049032007008882600123456789012', 'EID (32 dígitos)'],
+    ['194253401636', 'código UPC'],
+    ['356938035643808', 'dígito verificador incorrecto'],
+    ['3569380356438090', '16 dígitos'],
+  ])('ignora %s (%s)', (code) => {
+    expect(imeiFromBarcode(code)).toBeNull()
   })
 })
