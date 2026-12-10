@@ -9,6 +9,7 @@ import { Segmented } from '../components/Segmented'
 import { listDevices, type Device, type DeviceStatus } from '../devices/api'
 import { Money } from '../components/Money'
 import { BatteryIndicator } from '../devices/BatteryIndicator'
+import { CopyStockButton } from '../devices/CopyStockButton'
 import { DeviceThumb } from '../devices/DeviceThumb'
 import {
   DEFAULT_ORDER,
@@ -147,6 +148,7 @@ export function StockPage() {
             <DeviceCards devices={devices} />
           </>
         ))}
+      {state.status !== 'loading' && <CopyStockButton />}
     </>
   )
 }
