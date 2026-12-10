@@ -22,6 +22,7 @@ import {
 } from './form'
 import { ENACOM_IMEI_URL, IMEI_LENGTH } from './imei'
 import { IphoneFields } from './IphoneFields'
+import { SupplierPicker } from '../suppliers/SupplierPicker'
 
 interface DeviceFormProps {
   initialValues: DeviceFormValues
@@ -244,13 +245,11 @@ function DetailsStep({ values, errors, set }: StepProps) {
       </Field>
       <Field label="Proveedor (opcional)">
         {({ id, describedBy }) => (
-          <input
+          <SupplierPicker
             id={id}
+            describedBy={describedBy}
             value={values.supplier}
-            onChange={(e) => set('supplier', e.target.value)}
-            aria-describedby={describedBy}
-            autoComplete="off"
-            className={INPUT_CLASS}
+            onChange={(value) => set('supplier', value)}
           />
         )}
       </Field>

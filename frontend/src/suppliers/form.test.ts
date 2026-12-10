@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Supplier } from './api'
 import {
   emptySupplierValues,
+  matchSuppliers,
   pendingLabel,
   toDebtInput,
   toSupplierInput,
@@ -78,5 +79,18 @@ describe('pendingLabel', () => {
     expect(pendingLabel({ ...supplier, pending_usd: '1500.00', pending_ars: '200000.00' })).toMatch(
       /^US\$\s1\.500,00 \+ \$\s200\.000,00$/,
     )
+  })
+})
+
+describe('matchSuppliers', () => {
+  const names = ['Importadora Sur', 'Celulares Núñez', 'Distribuidora Oeste']
+
+  it('sin texto muestra todos', () => {
+    expect(matchSuppliers(names, '  ')).toEqual(names)
+  })
+
+  it('filtra por cualquier parte del nombre, sin mayúsculas ni acentos', () => {
+    expect(matchSuppliers(names, 'nunez')).toEqual(['Celulares Núñez'])
+    expect(matchSuppliers(names, 'DORA')).toEqual(['Importadora Sur', 'Distribuidora Oeste'])
   })
 })

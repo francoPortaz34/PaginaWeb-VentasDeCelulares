@@ -111,3 +111,15 @@ export function pendingLabel(supplier: Supplier): string | null {
   ].filter(Boolean)
   return parts.length ? parts.join(' + ') : null
 }
+
+/** Proveedores que coinciden con lo escrito (sin distinguir mayúsculas ni acentos). */
+export function matchSuppliers(names: string[], text: string): string[] {
+  const normalize = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+  const query = normalize(text)
+  return names.filter((name) => normalize(name).includes(query))
+}
