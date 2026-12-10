@@ -22,7 +22,7 @@ Aplicación web para comercios que venden **solo iPhone**: stock por IMEI, venta
 - Un comercio suspendido no puede operar. La sesión se cierra tras 30 minutos de inactividad.
 
 **Monedas**
-- Los montos van en ARS o USD. La cotización es el dólar oficial del BCRA, que se descarga sola; en feriados y fines de semana se usa la del último día hábil.
+- Los montos van en ARS o USD. Se convierten con el **dólar blue (venta)** de ArgentinaDatos. El oficial del BCRA también se descarga, pero solo se muestra como referencia. Ambos se actualizan solos; en feriados y fines de semana se usa la del último día con cotización.
 - Cada venta y cada gasto guarda la cotización de su fecha, así los números históricos no cambian.
 
 **Stock** (`devices`)
@@ -73,7 +73,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `sales/` | Registrar y anular ventas, parte de pago (`service.py`), comprobante PDF con fpdf2 (`receipt.py`) |
 | `customers/` | Clientes, historial y cantidad de compras |
 | `expenses/` | Gastos: alta, edición y anulación |
-| `exchange_rates/` | Dólar BCRA: descarga (`bcra.py`), tarea periódica (`scheduler.py`) y `GET /latest` |
+| `exchange_rates/` | Dólar blue (`argentina_datos.py`, se usa para convertir) y oficial (`bcra.py`, informativo): tarea periódica (`scheduler.py`) y `GET /latest` |
 | `profits/` | `GET /profits/balance` |
 | `exports/` | `GET /account/export.xlsx`: Excel con stock, ventas, gastos y clientes (openpyxl) |
 | `api/health.py` | `GET /api/health`: la app y la base responden (lo consulta UptimeRobot) |
