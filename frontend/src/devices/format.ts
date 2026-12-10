@@ -1,11 +1,16 @@
 import { formatMoney } from '../lib/format'
-import type { Device, DeviceStatus } from './api'
+import type { Device, DeviceStatus, Ownership } from './api'
 import { IPHONE_BRAND } from './iphones'
 
 export const STATUS_LABELS: Record<DeviceStatus, string> = {
   available: 'Disponible',
   sold: 'Vendido',
   retired: 'De baja',
+}
+
+export const OWNERSHIP_LABELS: Record<Ownership, string> = {
+  own: 'Propio',
+  consignment: 'Consignación',
 }
 
 export function formatStorage(gb: number): string {

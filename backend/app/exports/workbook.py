@@ -15,7 +15,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
 from app.customers.models import CustomerSummary
-from app.devices.models import DeviceOut, DeviceStatus
+from app.devices.models import DeviceOut, DeviceStatus, Ownership
 from app.expenses.models import ExpenseOut
 from app.sales.models import SaleOut
 from app.sales.receipt import PAYMENT_LABELS, device_description, format_storage
@@ -29,6 +29,8 @@ STATUS_LABELS = {
     DeviceStatus.SOLD: "Vendido",
     DeviceStatus.RETIRED: "De baja",
 }
+
+OWNERSHIP_LABELS = {Ownership.OWN: "Propio", Ownership.CONSIGNMENT: "Consignación"}
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,7 @@ STOCK_COLUMNS = (
     Column("Precio", 14, MONEY),
     Column("Moneda precio", 14),
     Column("Proveedor", 22),
+    Column("Propiedad", 13),
     Column("Ingreso", 12, DATE),
     Column("Notas", 30),
 )
@@ -94,6 +97,7 @@ def _stock_rows(devices: Iterable[DeviceOut]):
             d.price,
             d.price_currency,
             d.supplier,
+            OWNERSHIP_LABELS[d.ownership],
             d.received_on,
             d.notes,
         )

@@ -24,6 +24,12 @@ class DeviceStatus(StrEnum):
     RETIRED = "retired"
 
 
+class Ownership(StrEnum):
+    OWN = "own"
+    # De un tercero que lo deja para vender. Solo es una marca: no cambia las cuentas.
+    CONSIGNMENT = "consignment"
+
+
 class DeviceIn(BaseModel):
     """Datos que carga el usuario. El estado cambia solo con acciones (vender, dar de baja)."""
 
@@ -41,6 +47,7 @@ class DeviceIn(BaseModel):
     received_on: date
     supplier: OptionalText = None
     notes: OptionalText = None
+    ownership: Ownership = Ownership.OWN
 
     @model_validator(mode="after")
     def _price_with_currency(self) -> Self:

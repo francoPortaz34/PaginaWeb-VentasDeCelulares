@@ -3,6 +3,9 @@ import type { Currency } from '../lib/format'
 
 export type DeviceStatus = 'available' | 'sold' | 'retired'
 
+/** Propio del negocio o en consignación (de un tercero). Solo es una marca. */
+export type Ownership = 'own' | 'consignment'
+
 /** Lo que carga el usuario. Los montos van como texto decimal ("550.00"). */
 export interface DeviceInput {
   brand: string
@@ -20,6 +23,7 @@ export interface DeviceInput {
   received_on: string
   supplier: string | null
   notes: string | null
+  ownership: Ownership
 }
 
 export interface Device extends DeviceInput {

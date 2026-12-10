@@ -49,6 +49,25 @@ def test_create_and_get_device(api):
     assert api.get(f"/api/devices/{body['id']}").json() == body
 
 
+def test_device_is_own_by_default(api):
+    assert api.post("/api/devices", json=device_payload()).json()["ownership"] == "own"
+
+
+def test_device_can_be_on_consignment_and_changed_back(api):
+    created = api.post("/api/devices", json=device_payload(ownership="consignment")).json()
+    assert created["ownership"] == "consignment"
+
+    updated = api.put(f"/api/devices/{created['id']}", json=device_payload(ownership="own"))
+
+    assert updated.json()["ownership"] == "own"
+
+
+def test_rejects_unknown_ownership(api):
+    response = api.post("/api/devices", json=device_payload(ownership="prestado"))
+
+    assert response.status_code == 422
+
+
 def test_rejects_invalid_imei(api):
     response = api.post("/api/devices", json=device_payload(imei="356938035643808"))
 

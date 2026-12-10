@@ -19,6 +19,7 @@ function device(overrides: Partial<Device>): Device {
     supplier: 'Importadora Sur',
     notes: 'Nota interna',
     status: 'available',
+    ownership: 'own',
     ...overrides,
   }
 }
@@ -62,9 +63,10 @@ describe('stockShareText', () => {
     expect(text).toMatch(/^iPhone disponibles\n\n- iPhone 15 128 GB: US\$\s650$/)
   })
 
-  it('no incluye datos internos como el costo, el IMEI o el proveedor', () => {
-    const text = stockShareText([device({})], 'Mi local')!
-    expect(text).not.toMatch(/400|356938035643809|Importadora|Nota interna/)
+  it('no incluye datos internos: costo, IMEI, proveedor, notas ni consignación', () => {
+    const text = stockShareText([device({ ownership: 'consignment' })], 'Mi local')!
+    expect(text.split('\n')).toHaveLength(3)
+    expect(text).not.toMatch(/400|356938035643809|Importadora|Nota interna|onsignaci|ropio/)
   })
 
   it('devuelve null si no hay nada para ofrecer', () => {

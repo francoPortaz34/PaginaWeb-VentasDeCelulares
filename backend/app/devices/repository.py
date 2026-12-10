@@ -15,7 +15,7 @@ from app.devices.models import DeviceIn, DeviceOut, DeviceStatus
 
 COLUMNS = (
     "id, brand, model, storage_gb, color, battery_health, imei, cost, cost_currency,"
-    " price, price_currency, received_on, supplier, notes, status"
+    " price, price_currency, received_on, supplier, notes, ownership, status"
 )
 WRITABLE = list(DeviceIn.model_fields)
 

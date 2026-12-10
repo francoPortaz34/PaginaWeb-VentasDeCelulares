@@ -1,5 +1,5 @@
 import { parseAmount, todayIso, type Currency } from '../lib/format'
-import type { Device, DeviceInput } from './api'
+import type { Device, DeviceInput, Ownership } from './api'
 import { IMEI_LENGTH, isValidImei } from './imei'
 import { IPHONE_BRAND } from './iphones'
 
@@ -18,6 +18,7 @@ export interface DeviceFormValues {
   received_on: string
   supplier: string
   notes: string
+  ownership: Ownership
 }
 
 export type FieldName = keyof DeviceFormValues
@@ -27,7 +28,7 @@ export const STEPS = [
   { title: 'Equipo', fields: ['model', 'storage_gb', 'color', 'battery_health'] },
   { title: 'IMEI', fields: ['imei'] },
   { title: 'Precios', fields: ['cost', 'price'] },
-  { title: 'Detalles', fields: ['received_on', 'supplier', 'notes'] },
+  { title: 'Detalles', fields: ['received_on', 'ownership', 'supplier', 'notes'] },
 ] as const satisfies readonly { title: string; fields: readonly FieldName[] }[]
 
 export const IMEI_STEP = 1
@@ -47,6 +48,7 @@ export function emptyValues(): DeviceFormValues {
     received_on: todayIso(),
     supplier: '',
     notes: '',
+    ownership: 'own',
   }
 }
 
@@ -66,6 +68,7 @@ export function valuesFromDevice(device: Device): DeviceFormValues {
     received_on: device.received_on,
     supplier: device.supplier ?? '',
     notes: device.notes ?? '',
+    ownership: device.ownership,
   }
 }
 
@@ -137,6 +140,7 @@ export function toDeviceInput(values: DeviceFormValues): DeviceInput {
     received_on: values.received_on,
     supplier: optional(values.supplier),
     notes: optional(values.notes),
+    ownership: values.ownership,
   }
 }
 

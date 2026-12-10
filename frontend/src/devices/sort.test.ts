@@ -19,6 +19,7 @@ function device(id: string, overrides: Partial<Device> = {}): Device {
     supplier: null,
     notes: null,
     status: 'available',
+    ownership: 'own',
     ...overrides,
   }
 }

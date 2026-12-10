@@ -5,10 +5,12 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { MoneyField } from '../components/MoneyField'
+import { Segmented } from '../components/Segmented'
 import { StepIndicator } from '../components/StepIndicator'
 import { StepTransition } from '../components/StepTransition'
 import { formatMoney } from '../lib/format'
 import type { DeviceInput } from './api'
+import { OWNERSHIP_LABELS } from './format'
 import {
   estimatedMargin,
   IMEI_STEP,
@@ -227,6 +229,11 @@ function PricesStep({ values, errors, set }: StepProps) {
   )
 }
 
+const OWNERSHIP_OPTIONS = [
+  { value: 'own', label: OWNERSHIP_LABELS.own },
+  { value: 'consignment', label: OWNERSHIP_LABELS.consignment },
+] as const
+
 function DetailsStep({ values, errors, set }: StepProps) {
   return (
     <div className="flex flex-col gap-2">
@@ -243,6 +250,20 @@ function DetailsStep({ values, errors, set }: StepProps) {
           />
         )}
       </Field>
+      <div className="mb-2 flex flex-col gap-2">
+        <span className="text-sm font-medium">Propiedad</span>
+        <Segmented
+          label="Propiedad"
+          options={OWNERSHIP_OPTIONS}
+          value={values.ownership}
+          onChange={(value) => set('ownership', value)}
+        />
+        <span className="text-fg-muted min-h-5 text-xs">
+          {values.ownership === 'consignment'
+            ? 'Es de otra persona y lo vendés por ella: en Costo va lo que le tenés que pagar.'
+            : 'El equipo es del negocio.'}
+        </span>
+      </div>
       <Field label="Proveedor (opcional)">
         {({ id, describedBy }) => (
           <SupplierPicker

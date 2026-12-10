@@ -9,6 +9,7 @@ import { Segmented } from '../components/Segmented'
 import { listDevices, type Device, type DeviceStatus } from '../devices/api'
 import { Money } from '../components/Money'
 import { BatteryIndicator } from '../devices/BatteryIndicator'
+import { ConsignmentTag } from '../devices/ConsignmentTag'
 import { CopyStockButton } from '../devices/CopyStockButton'
 import { DeviceThumb } from '../devices/DeviceThumb'
 import {
@@ -192,6 +193,7 @@ function DeviceTable({ devices }: { devices: Device[] }) {
                       {device.battery_health && (
                         <BatteryIndicator percent={device.battery_health} />
                       )}
+                      {device.ownership === 'consignment' && <ConsignmentTag />}
                     </p>
                   </div>
                 </div>
@@ -233,6 +235,7 @@ function DeviceCards({ devices }: { devices: Device[] }) {
                 <p className="text-fg-muted flex flex-wrap items-center gap-x-2 text-sm">
                   {deviceSpecs(device)}
                   {device.battery_health && <BatteryIndicator percent={device.battery_health} />}
+                  {device.ownership === 'consignment' && <ConsignmentTag />}
                 </p>
               </div>
               <StatusBadge status={device.status} unpriced={!device.price} />
