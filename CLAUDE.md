@@ -50,7 +50,10 @@ Aplicación web para comercios que venden **solo iPhone**: stock por IMEI, venta
 - Para el período: ventas, facturación, ganancia bruta, gastos y **ganancia neta** (bruta − gastos).
 - Balance diario: lo invertido en equipos que ingresaron contra lo cobrado por ventas.
 
-**Proveedores:** sección del menú todavía vacía, a definir.
+**Proveedores** (`suppliers`, `supplier_debts`)
+- Nombre, teléfono y notas opcionales. Se editan; la baja es lógica y solo se permite sin deudas pendientes.
+- Deudas: una por pedido (monto, moneda, fecha y detalle opcional), al dar de alta el proveedor o después. Una pendiente se edita o se quita (anulación lógica); el total pendiente se muestra por moneda, sin convertir.
+- **Una deuda no es un gasto.** Al marcarla como pagada (siempre completa) se puede registrar un gasto con la fecha de pago, y recién ahí cuenta en las ganancias. Es opcional porque, si la deuda es por equipos cargados en Stock con su costo, ese costo ya se descuenta al venderlos.
 
 ## Índice del código
 
@@ -64,7 +67,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `config.py`, `db.py` | Configuración y pool de conexiones |
 | `tenancy.py` | Usuario y negocio de cada request: una conexión y `set_config` para RLS |
 | `types.py` | Tipos `Money`, `Currency`, textos y `convert()` |
-| `migrate.py`, `../migrations/0001…0010` | Migraciones SQL en orden (tabla `schema_migrations`) |
+| `migrate.py`, `../migrations/0001…0014` | Migraciones SQL en orden (tabla `schema_migrations`) |
 | `seed.py` | Negocio de prueba (solo desarrollo) |
 | `frontend.py` | Sirve `frontend/dist` |
 | `auth/` | `GET /me` y validación del token de Supabase |
@@ -75,6 +78,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `expenses/` | Gastos: alta, edición y anulación |
 | `exchange_rates/` | Dólar blue (`argentina_datos.py`, se usa para convertir) y oficial (`bcra.py`, informativo): tarea periódica (`scheduler.py`) y `GET /latest` |
 | `profits/` | `GET /profits/balance` |
+| `suppliers/` | Proveedores y sus deudas; pagar una deuda puede registrar el gasto (`service.py`) |
 | `exports/` | `GET /account/export.xlsx`: Excel con stock, ventas, gastos y clientes (openpyxl) |
 | `api/health.py` | `GET /api/health`: la app y la base responden (lo consulta UptimeRobot) |
 
@@ -93,7 +97,7 @@ Los tests están en `backend/tests/`, uno por módulo, y corren contra el Postgr
 | `components/` | Piezas comunes: `Button`, `Field`, `MoneyField`, `Segmented`, `StepIndicator`, `IphoneMark` (símbolo de la app) |
 | `devices/` | `DeviceForm` (4 pasos), `IphoneFields` (también lo usa la parte de pago), IMEI, modelos de iPhone |
 | `sales/` | `SaleForm` (Equipo → Cliente → Pago, con parte de pago), lista y comprobante (compartir/descargar) |
-| `expenses/`, `customers/`, `profits/`, `exchange-rates/` | API y componentes de cada sección |
+| `expenses/`, `customers/`, `profits/`, `exchange-rates/`, `suppliers/` | API y componentes de cada sección |
 
 Las validaciones de cada formulario están en su `form.ts`. Los tests son los `*.test.ts` (vitest); deben ser módulos puros, sin importar el cliente de Supabase.
 
