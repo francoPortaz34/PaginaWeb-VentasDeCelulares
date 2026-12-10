@@ -29,6 +29,7 @@ Aplicación web para comercios que venden **solo iPhone**: stock por IMEI, venta
 - La marca es siempre Apple. El IMEI tiene 15 dígitos con dígito verificador y es **único para siempre** en el negocio: si un equipo vuelve, se reabre el mismo registro.
 - Estados: `available` → `sold`, y `available` ↔ `retired`. La baja es lógica: nunca se borra.
 - La batería (1 a 100 %) es opcional. El precio de venta también: un equipo **sin precio no se puede vender**.
+- Propiedad: `own` (propio, por defecto) o `consignment` (de un tercero que lo deja para vender). Es solo una marca: el costo es lo que hay que pagarle al dueño. No aparece en la lista que se copia para el cliente.
 
 **Ventas** (`sales`)
 - Se vende un equipo disponible y con precio, a un cliente registrado o a uno nuevo que se crea en la misma operación.
@@ -67,7 +68,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `config.py`, `db.py` | Configuración y pool de conexiones |
 | `tenancy.py` | Usuario y negocio de cada request: una conexión y `set_config` para RLS |
 | `types.py` | Tipos `Money`, `Currency`, textos y `convert()` |
-| `migrate.py`, `../migrations/0001…0014` | Migraciones SQL en orden (tabla `schema_migrations`) |
+| `migrate.py`, `../migrations/0001…0015` | Migraciones SQL en orden (tabla `schema_migrations`) |
 | `seed.py` | Negocio de prueba (solo desarrollo) |
 | `frontend.py` | Sirve `frontend/dist` |
 | `auth/` | `GET /me` y validación del token de Supabase |
