@@ -27,10 +27,7 @@ export function SuppliersPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title="Proveedores"
-          description="Las personas y empresas a las que les comprás equipos, y lo que les debés."
-        />
+        <PageHeader title="Proveedores" />
         <ButtonLink to="/proveedores/nuevo">
           <Plus className="size-5" aria-hidden />
           Nuevo proveedor
@@ -80,7 +77,7 @@ function SuppliersList({ suppliers }: { suppliers: Supplier[] }) {
               </div>
               {pending ? (
                 <div className="shrink-0 text-right">
-                  <p className="text-fg-muted text-xs">Le debés</p>
+                  <p className="text-fg-muted text-xs">Deuda</p>
                   <p className="text-accent text-sm font-semibold tabular-nums">{pending}</p>
                 </div>
               ) : (

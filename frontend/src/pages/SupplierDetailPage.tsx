@@ -59,7 +59,7 @@ function PendingTotal({ supplier }: { supplier: Supplier }) {
   const pending = pendingLabel(supplier)
   return (
     <Card className="mb-8 max-w-xl">
-      <p className="text-fg-muted text-sm">Le debés</p>
+      <p className="text-fg-muted text-sm">Deuda</p>
       <p className="text-accent mt-1 text-2xl font-semibold tabular-nums md:text-3xl">
         {pending ?? 'Nada'}
       </p>
