@@ -24,6 +24,7 @@ from app.frontend import mount_frontend
 from app.profits import router as profits
 from app.sales import router as sales
 from app.subscriptions import router as subscriptions
+from app.suppliers import router as suppliers
 
 
 def build_lifespan(settings: Settings):
@@ -74,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(customers.router, prefix="/api")
     app.include_router(sales.router, prefix="/api")
     app.include_router(expenses.router, prefix="/api")
+    app.include_router(suppliers.router, prefix="/api")
     app.include_router(profits.router, prefix="/api")
     app.include_router(subscriptions.router, prefix="/api")
     app.include_router(exports.router, prefix="/api")
