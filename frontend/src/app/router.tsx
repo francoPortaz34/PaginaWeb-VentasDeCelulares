@@ -14,9 +14,11 @@ import { LoginPage } from '../pages/LoginPage'
 import { NewDevicePage } from '../pages/NewDevicePage'
 import { NewExpensePage } from '../pages/NewExpensePage'
 import { NewSalePage } from '../pages/NewSalePage'
+import { NewSupplierPage } from '../pages/NewSupplierPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { PrivacyPage } from '../pages/PrivacyPage'
 import { ProfitsPage } from '../pages/ProfitsPage'
+import { SupplierDetailPage } from '../pages/SupplierDetailPage'
 import { SuppliersPage } from '../pages/SuppliersPage'
 import { SaleDetailPage } from '../pages/SaleDetailPage'
 import { SalesPage } from '../pages/SalesPage'
@@ -50,6 +52,8 @@ export const router = createBrowserRouter([
       { path: 'clientes', element: <CustomersPage /> },
       { path: 'clientes/:id', element: <CustomerDetailPage /> },
       { path: 'proveedores', element: <SuppliersPage /> },
+      { path: 'proveedores/nuevo', element: <NewSupplierPage /> },
+      { path: 'proveedores/:id', element: <SupplierDetailPage /> },
       { path: 'mi-cuenta', element: <AccountPage /> },
       { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFoundPage /> },

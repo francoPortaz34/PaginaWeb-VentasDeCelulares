@@ -40,7 +40,10 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  return (await send(method, path, body)).json() as Promise<T>
+  const response = await send(method, path, body)
+  // 204: la acción se hizo y no hay nada que devolver (por ejemplo, una baja).
+  if (response.status === 204) return undefined as T
+  return response.json() as Promise<T>
 }
 
 export function getJson<T>(path: string): Promise<T> {
