@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ButtonLink } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
@@ -10,6 +10,15 @@ import { listDevices, type Device, type DeviceStatus } from '../devices/api'
 import { Money } from '../components/Money'
 import { BatteryIndicator } from '../devices/BatteryIndicator'
 import { DeviceThumb } from '../devices/DeviceThumb'
+import {
+  DEFAULT_ORDER,
+  DEVICE_ORDERS,
+  parseOrder,
+  sortDevices,
+  type DeviceOrder,
+} from '../devices/sort'
+import { useLatestRate } from '../exchange-rates/useLatestRate'
+import { INPUT_CLASS } from '../components/Field'
 import { deviceName, deviceSpecs } from '../devices/format'
 import { ImeiText } from '../devices/ImeiText'
 import { StatusBadge } from '../devices/StatusBadge'
@@ -31,7 +40,10 @@ export function StockPage() {
   const [params, setParams] = useSearchParams()
   const status = (params.get('estado') ?? 'available') as StatusFilter
   const query = params.get('q') ?? ''
+  const order = parseOrder(params.get('orden'))
   const [search, setSearch] = useState(query)
+  const rate = useLatestRate()
+  const usdRate = rate.status === 'ready' ? Number(rate.rates.blue.rate) : null
 
   // El filtro vive en la URL: se puede volver atrás o compartir el enlace.
   useEffect(() => {
@@ -56,10 +68,25 @@ export function StockPage() {
       return next
     })
 
+  const setOrder = (value: DeviceOrder) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (value === DEFAULT_ORDER) next.delete('orden')
+        else next.set('orden', value)
+        return next
+      },
+      { replace: true },
+    )
+
   const { state } = useAsync(
     () => listDevices({ status: status === 'all' ? undefined : status, q: query || undefined }),
     `${status}|${query}`,
     'stock',
+  )
+  const devices = useMemo(
+    () => (state.status === 'ready' ? sortDevices(state.data, order, usdRate) : []),
+    [state, order, usdRate],
   )
 
   return (
@@ -74,14 +101,29 @@ export function StockPage() {
         </div>
       </div>
 
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center">
+      <div className="mb-6 flex flex-col gap-4">
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Buscar por IMEI, modelo o proveedor"
-          className="flex-1"
         />
-        <Segmented label="Estado" options={FILTERS} value={status} onChange={setStatus} />
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <Segmented label="Estado" options={FILTERS} value={status} onChange={setStatus} />
+          <label className="flex items-center gap-2 text-sm">
+            <span className="text-fg-muted shrink-0">Ordenar</span>
+            <select
+              value={order}
+              onChange={(e) => setOrder(e.target.value as DeviceOrder)}
+              className={`${INPUT_CLASS} min-h-11 cursor-pointer [color-scheme:dark] lg:w-56`}
+            >
+              {DEVICE_ORDERS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
       {state.status === 'loading' && <ListSkeleton />}
@@ -101,8 +143,8 @@ export function StockPage() {
             <p className="text-fg-muted mb-3 text-sm">
               {state.data.length} {state.data.length === 1 ? 'equipo' : 'equipos'}
             </p>
-            <DeviceTable devices={state.data} />
-            <DeviceCards devices={state.data} />
+            <DeviceTable devices={devices} />
+            <DeviceCards devices={devices} />
           </>
         ))}
     </>
