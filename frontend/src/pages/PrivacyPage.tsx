@@ -71,8 +71,8 @@ export function PrivacyPage() {
             <li>En copias de seguridad diarias, cifradas, guardadas en Google Drive.</li>
           </ul>
           <p>
-            La cotización del dólar se consulta al Banco Central (BCRA); esa consulta no incluye
-            datos personales.
+            La cotización del dólar se consulta al Banco Central (BCRA) y a ArgentinaDatos (dólar
+            blue); esas consultas no incluyen datos personales.
           </p>
         </Section>
 

@@ -5,14 +5,14 @@ from uuid import uuid4
 import pytest
 
 from app.exchange_rates import repository as rates
-from app.exchange_rates.models import BCRA, DailyRate
+from app.exchange_rates.models import BLUE, DailyRate
 
 
 @pytest.fixture
 def rate(db):
     rates.save_rates(
         db,
-        BCRA,
+        BLUE,
         [
             DailyRate(date(2026, 11, 27), Decimal("1600")),
             DailyRate(date(2026, 12, 1), Decimal("1650")),

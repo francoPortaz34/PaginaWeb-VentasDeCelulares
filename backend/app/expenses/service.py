@@ -7,7 +7,7 @@ from uuid import UUID
 import psycopg
 
 from app.exchange_rates import repository as rates
-from app.exchange_rates.models import BCRA
+from app.exchange_rates.models import BLUE
 from app.expenses import repository as expenses
 from app.expenses.models import ExpenseIn, ExpenseOut
 
@@ -32,7 +32,7 @@ class AlreadyVoided(ExpenseError):
 
 
 def _rate(conn: psycopg.Connection, data: ExpenseIn) -> Decimal:
-    rate = rates.rate_on(conn, BCRA, data.spent_on)
+    rate = rates.rate_on(conn, BLUE, data.spent_on)
     if rate is None:
         raise NoExchangeRate
     return rate.rate

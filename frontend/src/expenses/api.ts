@@ -11,7 +11,7 @@ export interface ExpenseInput {
 
 export interface Expense extends ExpenseInput {
   id: string
-  /** Dólar oficial vigente en la fecha del gasto. */
+  /** Cotización del dólar (blue) vigente en la fecha del gasto. */
   exchange_rate: string
   voided_at: string | null
   void_reason: string | null

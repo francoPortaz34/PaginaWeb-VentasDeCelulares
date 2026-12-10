@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 
 from app.exchange_rates import repository as rates
-from app.exchange_rates.models import BCRA, DailyRate
+from app.exchange_rates.models import BLUE, DailyRate
 from app.types import convert
 from tests.test_devices import OTHER_VALID_IMEI, device_payload
 
@@ -14,7 +14,7 @@ CUSTOMER = {"full_name": " Ana Pérez ", "phone": "11 5555-0000"}
 @pytest.fixture
 def rate(db):
     """Cotización del viernes 27/11: vale también para el fin de semana."""
-    rates.save_rates(db, BCRA, [DailyRate(date(2026, 11, 27), Decimal("1600"))])
+    rates.save_rates(db, BLUE, [DailyRate(date(2026, 11, 27), Decimal("1600"))])
 
 
 @pytest.fixture

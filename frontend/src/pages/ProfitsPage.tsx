@@ -83,7 +83,7 @@ export function ProfitsPage() {
     <>
       <PageHeader
         title="Ganancias"
-        description="Ventas menos costo de los equipos y gastos, con el dólar oficial de cada día. No incluyen anulaciones."
+        description="Ventas menos costo de los equipos y gastos, con el dólar blue de cada día. No incluyen anulaciones."
       />
 
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

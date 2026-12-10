@@ -117,7 +117,7 @@ function SaleDetail({ sale, onVoided }: { sale: Sale; onVoided: () => void }) {
             </Item>
           )}
           <Item label="Costo del equipo">{formatMoney(sale.cost, sale.cost_currency)}</Item>
-          <Item label="Dólar oficial usado">{formatMoney(sale.exchange_rate, 'ARS')}</Item>
+          <Item label="Cotización del dólar usada">{formatMoney(sale.exchange_rate, 'ARS')}</Item>
           <Item label="Garantía">
             {sale.warranty_months
               ? `${sale.warranty_months} ${sale.warranty_months === 1 ? 'mes' : 'meses'}`

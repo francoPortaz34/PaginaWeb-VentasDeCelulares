@@ -2,7 +2,9 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-BCRA = "BCRA"
+# Fuentes guardadas en `exchange_rates.source`.
+BCRA = "BCRA"  # Dólar oficial: solo informativo.
+BLUE = "BLUE"  # Dólar blue (venta): el que se usa para convertir montos.
 
 
 @dataclass(frozen=True)

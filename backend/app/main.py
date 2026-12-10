@@ -15,6 +15,7 @@ from app.customers import router as customers
 from app.db import create_pool
 from app.devices import router as devices
 from app.exchange_rates import router as exchange_rates
+from app.exchange_rates.argentina_datos import ArgentinaDatosClient
 from app.exchange_rates.bcra import BcraClient
 from app.exchange_rates.scheduler import run_periodic_sync
 from app.expenses import router as expenses
@@ -38,7 +39,12 @@ def build_lifespan(settings: Settings):
                     settings.supabase_url, settings.supabase_secret_key, http
                 )
             sync = asyncio.create_task(
-                run_periodic_sync(pool, BcraClient(http), settings.exchange_rate_sync_hours)
+                run_periodic_sync(
+                    pool,
+                    BcraClient(http),
+                    ArgentinaDatosClient(http),
+                    settings.exchange_rate_sync_hours,
+                )
             )
             try:
                 yield

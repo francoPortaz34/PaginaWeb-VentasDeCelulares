@@ -78,7 +78,7 @@ export function ExpenseForm({ initialValues, submitLabel, onSubmit }: ExpenseFor
         <Field
           label="Fecha"
           error={errors.spent_on}
-          hint="Se convierte con el dólar oficial de ese día."
+          hint="Se convierte con el dólar blue de ese día."
         >
           {({ id, describedBy }) => (
             <input

@@ -8,13 +8,20 @@ export interface ExchangeRate {
   rate: string
 }
 
-type State = { status: 'loading' } | { status: 'ready'; rate: ExchangeRate } | { status: 'error' }
+export interface LatestRates {
+  /** Dólar blue (venta): el que se usa para convertir montos. */
+  blue: ExchangeRate
+  /** Dólar oficial del BCRA: solo informativo. */
+  official: ExchangeRate | null
+}
+
+type State = { status: 'loading' } | { status: 'ready'; rates: LatestRates } | { status: 'error' }
 
 // Una sola consulta por carga de página aunque varios componentes la muestren.
-let request: Promise<ExchangeRate> | null = null
+let request: Promise<LatestRates> | null = null
 
-function fetchLatest(): Promise<ExchangeRate> {
-  request ??= getJson<ExchangeRate>('/exchange-rates/latest').catch((error: unknown) => {
+function fetchLatest(): Promise<LatestRates> {
+  request ??= getJson<LatestRates>('/exchange-rates/latest').catch((error: unknown) => {
     request = null
     throw error
   })
@@ -27,7 +34,7 @@ export function useLatestRate(): State {
   useEffect(() => {
     let active = true
     fetchLatest().then(
-      (rate) => active && setState({ status: 'ready', rate }),
+      (rates) => active && setState({ status: 'ready', rates }),
       () => active && setState({ status: 'error' }),
     )
     return () => {

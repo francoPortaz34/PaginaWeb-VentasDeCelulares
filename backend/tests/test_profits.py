@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 
 from app.exchange_rates import repository as rates
-from app.exchange_rates.models import BCRA, DailyRate
+from app.exchange_rates.models import BLUE, DailyRate
 from tests.test_devices import OTHER_VALID_IMEI, device_payload
 from tests.test_expenses import expense_payload
 from tests.test_sales import sale_payload
@@ -14,7 +14,7 @@ from tests.test_sales import sale_payload
 def rate(db):
     rates.save_rates(
         db,
-        BCRA,
+        BLUE,
         [
             DailyRate(date(2026, 11, 27), Decimal("1600")),
             DailyRate(date(2026, 12, 1), Decimal("1700")),

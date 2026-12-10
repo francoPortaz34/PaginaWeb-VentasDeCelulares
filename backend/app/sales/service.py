@@ -10,7 +10,7 @@ from app.devices import repository as devices
 from app.devices.iphones import IPHONE_BRAND
 from app.devices.models import DeviceIn, DeviceOut, DeviceStatus
 from app.exchange_rates import repository as rates
-from app.exchange_rates.models import BCRA
+from app.exchange_rates.models import BLUE
 from app.sales import repository as sales
 from app.sales.models import SaleIn, SaleOut
 
@@ -62,7 +62,7 @@ class AlreadyVoided(SaleError):
 def register_sale(conn: psycopg.Connection, business_id: UUID, data: SaleIn) -> SaleOut:
     """Registra la venta: cliente existente o nuevo, equipo a vendido y copia del
     costo y la cotización vigente en la fecha de venta."""
-    rate = rates.rate_on(conn, BCRA, data.sold_on)
+    rate = rates.rate_on(conn, BLUE, data.sold_on)
     if rate is None:
         raise NoExchangeRate
     if data.customer_id and not customers.exists(conn, business_id, data.customer_id):

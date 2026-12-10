@@ -624,7 +624,7 @@ function SaleSummary({ values }: { values: SaleFormValues }) {
   const tradeIn = values.has_trade_in ? parseAmount(values.trade_in_value) : null
 
   const sameCurrency = device.cost_currency === values.currency
-  const rateValue = rate.status === 'ready' ? Number(rate.rate.rate) : null
+  const rateValue = rate.status === 'ready' ? Number(rate.rates.blue.rate) : null
   const cost =
     sameCurrency || rateValue
       ? convert(Number(device.cost), device.cost_currency, values.currency, rateValue ?? 1)
@@ -659,7 +659,7 @@ function SaleSummary({ values }: { values: SaleFormValues }) {
       </dd>
       {!sameCurrency && rate.status === 'ready' && (
         <p className="text-fg-muted col-span-2 text-xs">
-          Costo convertido con el dólar oficial del {formatIsoDate(rate.rate.rate_date)}.
+          Costo convertido con el dólar blue del {formatIsoDate(rate.rates.blue.rate_date)}.
         </p>
       )}
     </dl>

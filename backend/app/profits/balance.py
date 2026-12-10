@@ -9,7 +9,7 @@ from uuid import UUID
 import psycopg
 from pydantic import BaseModel
 
-from app.exchange_rates.models import BCRA
+from app.exchange_rates.models import BLUE
 from app.types import Currency, convert
 
 # Cotización para convertir el costo de un equipo: la vigente el día que ingresó
@@ -96,7 +96,7 @@ def daily_balance(
 def load_balance(
     conn: psycopg.Connection, business_id: UUID, since: date, until: date, currency: Currency
 ) -> list[BalanceDay]:
-    params = {"business_id": business_id, "since": since, "until": until, "source": BCRA}
+    params = {"business_id": business_id, "since": since, "until": until, "source": BLUE}
     return daily_balance(
         _movements(conn, INVESTED_SQL, params),
         _movements(conn, COLLECTED_SQL, params),

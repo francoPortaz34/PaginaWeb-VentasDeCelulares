@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from app.db import get_connection
 from app.exchange_rates import repository
-from app.exchange_rates.models import BCRA
+from app.exchange_rates.models import BCRA, BLUE, DailyRate
 
 router = APIRouter(prefix="/exchange-rates", tags=["exchange-rates"])
 
@@ -19,9 +19,20 @@ class RateOut(BaseModel):
     rate: Decimal
 
 
+class LatestRatesOut(BaseModel):
+    blue: RateOut
+    """El que se usa para convertir montos."""
+    official: RateOut | None
+    """Solo informativo."""
+
+
+def _out(source: str, rate: DailyRate | None) -> RateOut | None:
+    return RateOut(source=source, rate_date=rate.rate_date, rate=rate.rate) if rate else None
+
+
 @router.get("/latest")
-def latest(conn: Annotated[psycopg.Connection, Depends(get_connection)]) -> RateOut:
-    rate = repository.latest_rate(conn, BCRA)
-    if rate is None:
+def latest(conn: Annotated[psycopg.Connection, Depends(get_connection)]) -> LatestRatesOut:
+    blue = _out(BLUE, repository.latest_rate(conn, BLUE))
+    if blue is None:
         raise HTTPException(status_code=404, detail="Todavía no hay cotizaciones")
-    return RateOut(source=BCRA, rate_date=rate.rate_date, rate=rate.rate)
+    return LatestRatesOut(blue=blue, official=_out(BCRA, repository.latest_rate(conn, BCRA)))
