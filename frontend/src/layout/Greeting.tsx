@@ -11,7 +11,7 @@ export function Greeting() {
     // El gorro va fuera del <p> porque `truncate` recorta lo que sobresale.
     <div className="relative min-w-0">
       {SHOW_CHRISTMAS_HAT && (
-        <ChristmasHat className="pointer-events-none absolute -top-[3px] -left-1.5 w-4 -rotate-12" />
+        <ChristmasHat className="pointer-events-none absolute -top-1 -left-[7px] w-[18px] -rotate-12" />
       )}
       <p className="truncate text-lg font-semibold tracking-tight">
         Hola, <span className="text-accent">{name}</span>
