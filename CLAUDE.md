@@ -44,6 +44,12 @@ Aplicación web para comercios que venden **solo iPhone**: stock por IMEI, venta
   - El usado recibido pasa a `retired`. Si ya se vendió, primero hay que anular esa otra venta.
 - **Comprobante PDF:** formato A4, con nombre del negocio, número, cliente, equipo, IMEI, forma de pago, total, parte de pago y saldo, garantía y notas. Las ventas anuladas no tienen comprobante.
 
+**Suscripción** (`businesses.next_due_on`, `subscription_payments`)
+- Cada comercio tiene su propio vencimiento. Al darlo de alta, el administrador elige el fin de la prueba gratis (por defecto, hoy + 7 días): es el primer vencimiento.
+- Cada pago cubre el vencimiento actual y lo corre un mes (mismo día; si el mes no lo tiene, el último). El administrador también puede cambiar la fecha.
+- Estados: al día, pendiente (aviso desde 5 días antes) y "suspendida temporalmente" desde el día siguiente al vencimiento. Es solo una marca: la suspensión real la hace el administrador.
+- Hasta el primer pago se muestra "Prueba gratis" (`in_trial`).
+
 **Gastos** (`expenses`)
 - Sin categorías. Se pueden editar y anular; un gasto anulado no se edita.
 
@@ -68,7 +74,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `config.py`, `db.py` | Configuración y pool de conexiones |
 | `tenancy.py` | Usuario y negocio de cada request: una conexión y `set_config` para RLS |
 | `types.py` | Tipos `Money`, `Currency`, textos y `convert()` |
-| `migrate.py`, `../migrations/0001…0015` | Migraciones SQL en orden (tabla `schema_migrations`) |
+| `migrate.py`, `../migrations/0001…0016` | Migraciones SQL en orden (tabla `schema_migrations`) |
 | `seed.py` | Negocio de prueba (solo desarrollo) |
 | `demo_data.py` | Datos de ejemplo para mostrar la app: carga un negocio vacío creado desde Admin (`--business`, `--dry-run`) |
 | `frontend.py` | Sirve `frontend/dist` |
@@ -81,6 +87,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `exchange_rates/` | Dólar blue (`argentina_datos.py`, se usa para convertir) y oficial (`bcra.py`, informativo): tarea periódica (`scheduler.py`) y `GET /latest` |
 | `profits/` | `GET /profits/balance` |
 | `suppliers/` | Proveedores y sus deudas; pagar una deuda puede registrar el gasto (`service.py`) |
+| `subscriptions/` | Suscripción: vencimiento y estado de pago (`billing.py`), Mi cuenta, pagos, cuota y datos para cobrar |
 | `exports/` | `GET /account/export.xlsx`: Excel con stock, ventas, gastos y clientes (openpyxl) |
 | `api/health.py` | `GET /api/health`: la app y la base responden (lo consulta UptimeRobot) |
 
