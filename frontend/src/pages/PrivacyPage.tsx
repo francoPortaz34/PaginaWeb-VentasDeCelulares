@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { DocumentTitle } from '../components/DocumentTitle'
 import { IphoneMark } from '../components/IphoneMark'
 
 const CONTACT_EMAIL = 'francoportaz05@gmail.com'
@@ -10,6 +11,7 @@ const UPDATED_ON = '7 de diciembre de 2026'
 export function PrivacyPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 md:py-16">
+      <DocumentTitle title="Política de privacidad" />
       <Link
         to="/ingresar"
         className="text-accent hover:text-accent-hover inline-flex min-h-11 items-center gap-1.5 text-sm font-medium"

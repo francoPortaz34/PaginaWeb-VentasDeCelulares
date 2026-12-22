@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DocumentTitle } from '../components/DocumentTitle'
 import { IphoneMark } from '../components/IphoneMark'
 import { IphoneShowcase } from '../components/IphoneShowcase'
 
@@ -20,6 +21,7 @@ export function AuthLayout({
 }) {
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10">
+      <DocumentTitle title={title} />
       <Backdrop />
       <div className="flex w-full max-w-4xl flex-col items-center gap-10 lg:flex-row lg:justify-center lg:gap-24">
         {showcase && <IphoneShowcase className="h-44 shrink-0 sm:h-60 lg:h-[min(540px,78dvh)]" />}
