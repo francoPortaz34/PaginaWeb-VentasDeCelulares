@@ -8,7 +8,7 @@ import {
   type Business,
   type BusinessInput,
 } from '../admin/api'
-import { BILLING_LABELS, type BillingState } from '../account/format'
+import { billingLabel, type BillingState } from '../account/format'
 import { BillingControls } from '../admin/BillingControls'
 import { PaymentSettingsCard } from '../admin/PaymentSettingsCard'
 import { Button } from '../components/Button'
@@ -16,7 +16,7 @@ import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
 import { Field, INPUT_CLASS } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
-import { formatIsoDate, formatMoney } from '../lib/format'
+import { formatIsoDate, formatMoney, todayIso } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 export function AdminPage() {
@@ -61,10 +61,24 @@ const BILLING_STYLES: Record<BillingState, string> = {
   overdue: 'border-danger/40 text-danger',
 }
 
-const EMPTY: BusinessInput = { business_name: '', owner_name: '', owner_email: '' }
+/** Duración de la prueba gratis que se sugiere (la misma que usa el backend). */
+const TRIAL_DAYS = 7
+
+/** Hoy + TRIAL_DAYS, como AAAA-MM-DD. */
+function trialEnd(): string {
+  const [year, month, day] = todayIso().split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + TRIAL_DAYS)).toISOString().slice(0, 10)
+}
+
+const emptyForm = (): BusinessInput => ({
+  business_name: '',
+  owner_name: '',
+  owner_email: '',
+  first_due_on: trialEnd(),
+})
 
 function NewBusinessForm({ onCreated }: { onCreated: () => void }) {
-  const [values, setValues] = useState(EMPTY)
+  const [values, setValues] = useState(emptyForm)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const complete = Object.values(values).every((v) => v.trim())
@@ -75,7 +89,7 @@ function NewBusinessForm({ onCreated }: { onCreated: () => void }) {
     setMessage(null)
     try {
       const created = await createBusiness(values)
-      setValues(EMPTY)
+      setValues(emptyForm())
       setMessage({ ok: true, text: `Invitación enviada a ${created.owner_email}.` })
       onCreated()
     } catch (error) {
@@ -85,8 +99,8 @@ function NewBusinessForm({ onCreated }: { onCreated: () => void }) {
     }
   }
 
-  const input = (field: keyof BusinessInput, label: string, type = 'text') => (
-    <Field label={label}>
+  const input = (field: keyof BusinessInput, label: string, type = 'text', hint?: string) => (
+    <Field label={label} hint={hint}>
       {({ id, describedBy }) => (
         <input
           id={id}
@@ -95,7 +109,7 @@ function NewBusinessForm({ onCreated }: { onCreated: () => void }) {
           onChange={(e) => setValues((current) => ({ ...current, [field]: e.target.value }))}
           aria-describedby={describedBy}
           autoComplete="off"
-          className={INPUT_CLASS}
+          className={`${INPUT_CLASS} [color-scheme:dark]`}
         />
       )}
     </Field>
@@ -107,11 +121,17 @@ function NewBusinessForm({ onCreated }: { onCreated: () => void }) {
       <p className="text-fg-muted mt-1 mb-5 text-sm">
         El dueño recibe un correo para definir su contraseña y entrar.
       </p>
-      <form onSubmit={handleSubmit} className="grid gap-x-4 md:grid-cols-3">
+      <form onSubmit={handleSubmit} className="grid gap-x-4 md:grid-cols-2">
         {input('business_name', 'Nombre del comercio')}
         {input('owner_name', 'Nombre del dueño')}
         {input('owner_email', 'Correo del dueño', 'email')}
-        <div className="flex flex-col gap-3 md:col-span-3 md:flex-row md:items-center">
+        {input(
+          'first_due_on',
+          'Fin de la prueba gratis',
+          'date',
+          `Primer vencimiento. Por defecto, ${TRIAL_DAYS} días desde hoy.`,
+        )}
+        <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center">
           <Button type="submit" disabled={busy || !complete}>
             <Send className="size-4" aria-hidden />
             {busy ? 'Enviando…' : 'Crear e invitar'}
@@ -160,7 +180,7 @@ function BusinessRow({ business, onChange }: { business: Business; onChange: () 
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${BILLING_STYLES[business.billing.state]}`}
             >
               <span className="size-1.5 rounded-full bg-current" aria-hidden />
-              {BILLING_LABELS[business.billing.state]}
+              {billingLabel(business.billing)}
             </span>
           </div>
           <p className="text-fg-muted mt-1 truncate text-sm">
@@ -176,9 +196,9 @@ function BusinessRow({ business, onChange }: { business: Business; onChange: () 
                 : 'a definir'}
             </span>
             {' · '}
-            {business.paid_through
-              ? `pagado hasta el ${formatIsoDate(business.paid_through)}`
-              : 'sin pagos'}
+            {business.in_trial
+              ? `prueba gratis hasta el ${formatIsoDate(business.next_due_on)}`
+              : `vence el ${formatIsoDate(business.next_due_on)}`}
           </p>
         </div>
 

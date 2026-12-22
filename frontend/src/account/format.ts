@@ -1,45 +1,68 @@
+import { formatIsoDate } from '../lib/format'
+
 /**
- * Suscripción mensual: todos los comercios vencen el día 5. Desde el 6, sin pago,
- * la cuenta figura como "suspendida temporalmente" (solo es un aviso).
+ * Suscripción mensual: cada comercio tiene su propio vencimiento. El primero es el
+ * fin de la prueba gratis y cada pago lo corre un mes. Desde el día siguiente al
+ * vencimiento, sin pago, la cuenta figura como "suspendida temporalmente" (solo es
+ * un aviso: la suspensión la hace el administrador).
  */
 
-/** paid: mes en curso pago · due: falta pagar, antes del 5 · overdue: pasó el 5. */
+/** paid: falta para el vencimiento · due: vence en 5 días o menos · overdue: ya venció. */
 export type BillingState = 'paid' | 'due' | 'overdue'
 
 export interface Billing {
   state: BillingState
-  /** Primer mes sin pagar (AAAA-MM-01). */
-  next_month: string
-  /** Vencimiento de ese mes (AAAA-MM-05). */
+  /** Día en que tiene que pagar (AAAA-MM-DD). */
   due_date: string
+  /** Sin pagos todavía: el vencimiento es el fin de la prueba gratis. */
+  trial: boolean
 }
 
-export const BILLING_LABELS: Record<BillingState, string> = {
+const STATE_LABELS: Record<BillingState, string> = {
   paid: 'Al día',
   due: 'Pendiente de pago',
   overdue: 'Suspendida temporalmente',
 }
 
-const monthFormat = new Intl.DateTimeFormat('es-AR', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-/** "2026-12-01" → "diciembre de 2026" */
-export function monthLabel(iso: string): string {
-  return monthFormat.format(new Date(`${iso.slice(0, 7)}-01T00:00:00Z`))
+/** Etiqueta del estado de pago. Durante la prueba dice "Prueba gratis". */
+export function billingLabel({ state, trial }: Billing): string {
+  return trial && state !== 'overdue' ? 'Prueba gratis' : STATE_LABELS[state]
 }
 
-/** "2026-12-01" → "Diciembre de 2026", para títulos y renglones. */
-export function monthTitle(iso: string): string {
-  const label = monthLabel(iso)
-  return label.charAt(0).toUpperCase() + label.slice(1)
+/** Aviso de arriba de las pantallas: qué vence y cuándo. null si todavía no hace falta. */
+export function billingNotice({ state, due_date, trial }: Billing): {
+  title?: string
+  text: string
+} | null {
+  const day = formatIsoDate(due_date)
+  if (state === 'paid') return null
+  if (state === 'due') {
+    return { text: trial ? `Tu prueba gratis termina el ${day}.` : `Tu cuota vence el ${day}.` }
+  }
+  return {
+    title: 'Cuenta suspendida temporalmente:',
+    text: trial
+      ? `tu prueba gratis terminó el ${day}.`
+      : `no se registró el pago de la cuota que vencía el ${day}.`,
+  }
+}
+
+/**
+ * Un mes después de `iso`, el mismo día o, si ese mes no lo tiene, su último día
+ * (31/01 → 28/02). Igual que el backend al registrar un pago.
+ */
+export function addMonth(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  const next = new Date(Date.UTC(year, month, Math.min(day, lastDay)))
+  return next.toISOString().slice(0, 10)
 }
 
 /** Enlace de WhatsApp con el mensaje armado para mandar el comprobante. */
-export function whatsappLink(phone: string, businessName: string, month: string): string {
-  const text = `Hola, soy de ${businessName}. Te paso el comprobante de pago de ${monthLabel(month)}.`
+export function whatsappLink(phone: string, businessName: string, dueDate: string): string {
+  const text =
+    `Hola, soy de ${businessName}. Te paso el comprobante de pago` +
+    ` de la cuota que vence el ${formatIsoDate(dueDate)}.`
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
 }
 

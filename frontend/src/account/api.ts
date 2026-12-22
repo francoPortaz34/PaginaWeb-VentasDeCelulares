@@ -7,8 +7,8 @@ export interface SubscriptionPayment {
   paid_on: string
   amount: string
   currency: Currency
-  /** Mes que cubre (AAAA-MM-01). */
-  month: string
+  /** Vencimiento que pagó (AAAA-MM-DD): cubre un mes desde ese día. */
+  covers_from: string
   note: string | null
 }
 
@@ -26,7 +26,8 @@ export interface Account {
   status: 'active' | 'suspended'
   monthly_fee: string | null
   fee_currency: Currency
-  paid_through: string | null
+  next_due_on: string
+  in_trial: boolean
   billing: Billing
   payments: SubscriptionPayment[]
   payment_settings: PaymentSettings

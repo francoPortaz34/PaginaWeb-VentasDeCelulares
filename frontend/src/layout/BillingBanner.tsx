@@ -1,23 +1,22 @@
 import { CircleAlert } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
-import { monthLabel } from '../account/format'
+import { billingNotice } from '../account/format'
 import { ACCOUNT_PATH } from '../app/navigation'
 import { useMe } from '../auth/context'
-import { formatIsoDate } from '../lib/format'
 
 /**
- * Aviso de pago arriba de todas las pantallas: dorado mientras falta pagar el mes
- * (hasta el 5) y rojo desde el 6. No se muestra en "Mi cuenta", que ya lo detalla.
+ * Aviso de pago arriba de todas las pantallas: dorado desde 5 días antes del
+ * vencimiento y rojo cuando ya venció. No se muestra en "Mi cuenta", que ya lo detalla.
  */
 export function BillingBanner() {
   const { business } = useMe()
   const { pathname } = useLocation()
   if (!business || business.status !== 'active' || pathname === ACCOUNT_PATH) return null
 
-  const { state, next_month, due_date } = business.billing
-  if (state === 'paid') return null
+  const notice = billingNotice(business.billing)
+  if (!notice) return null
 
-  const overdue = state === 'overdue'
+  const overdue = business.billing.state === 'overdue'
   return (
     <div
       role="status"
@@ -30,16 +29,8 @@ export function BillingBanner() {
         aria-hidden
       />
       <p className="flex-1">
-        {overdue ? (
-          <>
-            <strong>Cuenta suspendida temporalmente:</strong> no se registró el pago de{' '}
-            {monthLabel(next_month)}.
-          </>
-        ) : (
-          <>
-            Tenés pendiente el pago de {monthLabel(next_month)}. Vence el {formatIsoDate(due_date)}.
-          </>
-        )}
+        {notice.title && <strong>{notice.title} </strong>}
+        {notice.text}
       </p>
       <Link
         to={ACCOUNT_PATH}

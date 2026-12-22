@@ -12,7 +12,8 @@ export interface Business {
   owner_email: string | null
   monthly_fee: string | null
   fee_currency: Currency
-  paid_through: string | null
+  next_due_on: string
+  in_trial: boolean
   billing: Billing
 }
 
@@ -20,6 +21,8 @@ export interface BusinessInput {
   business_name: string
   owner_name: string
   owner_email: string
+  /** Fin de la prueba gratis: el primer vencimiento (AAAA-MM-DD). */
+  first_due_on: string
 }
 
 export const listBusinesses = () => getJson<Business[]>('/admin/businesses')
@@ -31,8 +34,6 @@ export const reactivateBusiness = (id: string) =>
 export interface PaymentInput {
   amount: string
   currency: Currency
-  /** Cualquier día del mes que se paga (AAAA-MM-DD). */
-  month: string
   paid_on: string
   note: string | null
 }
@@ -41,6 +42,8 @@ export const listPayments = (id: string) =>
   getJson<SubscriptionPayment[]>(`/admin/businesses/${id}/payments`)
 export const registerPayment = (id: string, data: PaymentInput) =>
   postJson<Business>(`/admin/businesses/${id}/payments`, data)
+export const setDueDate = (id: string, next_due_on: string) =>
+  putJson<Business>(`/admin/businesses/${id}/due-date`, { next_due_on })
 export const setFee = (id: string, monthly_fee: string | null, fee_currency: Currency) =>
   putJson<Business>(`/admin/businesses/${id}/fee`, { monthly_fee, fee_currency })
 

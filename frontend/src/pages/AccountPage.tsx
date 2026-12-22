@@ -8,10 +8,10 @@ import {
   type PaymentSettings,
 } from '../account/api'
 import {
-  BILLING_LABELS,
+  billingLabel,
   exportFileName,
-  monthTitle,
   whatsappLink,
+  type Billing,
   type BillingState,
 } from '../account/format'
 import { Button } from '../components/Button'
@@ -47,7 +47,6 @@ function AccountDetails({ account }: { account: Account }) {
   const { billing } = account
   // Se actualiza al guardarlo, sin volver a cargar la pantalla.
   const [businessName, setBusinessName] = useState(account.business_name)
-  const pending = billing.state !== 'paid'
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,11 +75,11 @@ function AccountDetails({ account }: { account: Account }) {
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${STATE_STYLES[billing.state]}`}
           >
             <span className="size-1.5 rounded-full bg-current" aria-hidden />
-            {BILLING_LABELS[billing.state]}
+            {billingLabel(billing)}
           </span>
         </div>
 
-        <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+        <dl className="mt-5 grid gap-4 sm:grid-cols-2">
           <Item label="Cuota mensual">
             {account.monthly_fee ? (
               <Money amount={account.monthly_fee} currency={account.fee_currency} />
@@ -88,10 +87,7 @@ function AccountDetails({ account }: { account: Account }) {
               <span className="text-fg-muted">A definir</span>
             )}
           </Item>
-          <Item label={pending ? 'Mes a pagar' : 'Próximo mes a pagar'}>
-            {monthTitle(billing.next_month)}
-          </Item>
-          <Item label="Vence el">
+          <Item label={dueLabel(billing)}>
             <span className={billing.state === 'overdue' ? 'text-danger' : ''}>
               {formatIsoDate(billing.due_date)}
             </span>
@@ -99,7 +95,8 @@ function AccountDetails({ account }: { account: Account }) {
         </dl>
 
         <p className="text-fg-muted mt-5 text-sm">
-          Todos los meses vencen el día 5. Si el pago no se registra a tiempo, la cuenta queda
+          {billing.trial ? 'Después de la prueba, la cuota' : 'La cuota'} vence todos los meses el
+          día {dueDay(billing.due_date)}. Si el pago no se registra a tiempo, la cuenta queda
           suspendida temporalmente.
         </p>
       </Card>
@@ -107,7 +104,7 @@ function AccountDetails({ account }: { account: Account }) {
       <HowToPay
         settings={account.payment_settings}
         businessName={businessName}
-        month={billing.next_month}
+        dueDate={billing.due_date}
       />
 
       <ExportCard businessName={businessName} />
@@ -121,7 +118,7 @@ function AccountDetails({ account }: { account: Account }) {
             {account.payments.map((payment) => (
               <li key={payment.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-medium">{monthTitle(payment.month)}</p>
+                  <p className="font-medium">Cuota del {formatIsoDate(payment.covers_from)}</p>
                   <p className="text-fg-muted text-xs">
                     Pagado el {formatIsoDate(payment.paid_on)}
                   </p>
@@ -138,6 +135,17 @@ function AccountDetails({ account }: { account: Account }) {
   )
 }
 
+function dueLabel({ state, trial }: Billing): string {
+  if (trial) return 'Prueba gratis hasta el'
+  return state === 'overdue' ? 'Venció el' : 'Próximo vencimiento'
+}
+
+/** "2027-01-31" → "31 (o el último día del mes, si es más corto)" */
+function dueDay(dueDate: string): string {
+  const day = Number(dueDate.slice(8, 10))
+  return day > 28 ? `${day} (o el último día del mes, si es más corto)` : String(day)
+}
+
 function Item({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="border-line bg-canvas/40 rounded-xl border px-4 py-3">
@@ -150,10 +158,10 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 interface HowToPayProps {
   settings: PaymentSettings
   businessName: string
-  month: string
+  dueDate: string
 }
 
-function HowToPay({ settings, businessName, month }: HowToPayProps) {
+function HowToPay({ settings, businessName, dueDate }: HowToPayProps) {
   const { alias, cbu, holder, whatsapp } = settings
   const configured = alias || cbu
 
@@ -181,7 +189,7 @@ function HowToPay({ settings, businessName, month }: HowToPayProps) {
       )}
       {whatsapp && (
         <a
-          href={whatsappLink(whatsapp, businessName, month)}
+          href={whatsappLink(whatsapp, businessName, dueDate)}
           target="_blank"
           rel="noreferrer"
           className="bg-accent text-accent-fg hover:bg-accent-hover mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors"

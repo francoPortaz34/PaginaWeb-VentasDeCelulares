@@ -9,7 +9,7 @@ const owner: Me = {
   business: {
     name: 'Local',
     status: 'active',
-    billing: { state: 'paid', next_month: '2027-01-01', due_date: '2027-01-05' },
+    billing: { state: 'paid', due_date: '2027-01-05', trial: false },
   },
 }
 
