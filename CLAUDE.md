@@ -70,6 +70,7 @@ En cada módulo: `models.py` define los datos (Pydantic), `repository.py` tiene 
 | `types.py` | Tipos `Money`, `Currency`, textos y `convert()` |
 | `migrate.py`, `../migrations/0001…0015` | Migraciones SQL en orden (tabla `schema_migrations`) |
 | `seed.py` | Negocio de prueba (solo desarrollo) |
+| `demo_data.py` | Datos de ejemplo para mostrar la app: carga un negocio vacío creado desde Admin (`--business`, `--dry-run`) |
 | `frontend.py` | Sirve `frontend/dist` |
 | `auth/` | `GET /me` y validación del token de Supabase |
 | `admin/` | Alta, suspensión y reactivación de comercios |
