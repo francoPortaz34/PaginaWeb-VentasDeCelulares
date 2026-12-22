@@ -32,8 +32,9 @@ class Membership:
     display_name: str
     business_name: str
     business_status: str
-    # Último día del último mes de suscripción pago.
-    paid_through: date | None
+    # Próximo vencimiento de la suscripción y si todavía está en la prueba gratis.
+    next_due_on: date
+    in_trial: bool
 
     @property
     def is_suspended(self) -> bool:
@@ -68,7 +69,7 @@ def _set_user(conn: psycopg.Connection, user_id: UUID) -> None:
 # Además fija el negocio para RLS (solo si el usuario es miembro de uno). La base
 # está lejos (~200 ms por viaje): todo se resuelve en un único viaje, ver find_membership.
 MEMBERSHIP_SQL = """
-    SELECT m.business_id, m.display_name, b.name, b.status, b.paid_through,
+    SELECT m.business_id, m.display_name, b.name, b.status, b.next_due_on, b.in_trial,
            set_config('app.business_id', m.business_id::text, true)
     FROM members m JOIN businesses b ON b.id = m.business_id
     WHERE m.user_id = %s
@@ -85,7 +86,7 @@ def find_membership(conn: psycopg.Connection, user_id: UUID) -> Membership | Non
         _set_user(conn, user_id)
         cursor = conn.execute(MEMBERSHIP_SQL, (user_id,))
     row = cursor.fetchone()
-    return Membership(*row[:5]) if row else None
+    return Membership(*row[:6]) if row else None
 
 
 def get_membership(request: Request, user: CurrentUser) -> Membership | None:

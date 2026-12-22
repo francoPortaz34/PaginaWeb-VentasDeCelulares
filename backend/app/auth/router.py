@@ -37,7 +37,7 @@ def me(
         business=BusinessInfo(
             name=membership.business_name,
             status=membership.business_status,
-            billing=billing(membership.paid_through, today_in_argentina()),
+            billing=billing(membership.next_due_on, membership.in_trial, today_in_argentina()),
         )
         if membership
         else None,

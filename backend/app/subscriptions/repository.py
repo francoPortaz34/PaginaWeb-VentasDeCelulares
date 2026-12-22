@@ -8,7 +8,6 @@ import psycopg
 from psycopg.rows import class_row
 from pydantic import BaseModel
 
-from app.subscriptions.billing import month_end
 from app.types import Currency
 
 
@@ -17,7 +16,8 @@ class Subscription(BaseModel):
     status: str
     monthly_fee: Decimal | None
     fee_currency: Currency
-    paid_through: date | None
+    next_due_on: date
+    in_trial: bool
 
 
 class Payment(BaseModel):
@@ -25,7 +25,8 @@ class Payment(BaseModel):
     paid_on: date
     amount: Decimal
     currency: Currency
-    month: date
+    # Vencimiento que pagó: cubre desde ese día hasta el mismo día del mes siguiente.
+    covers_from: date
     note: str | None
 
 
@@ -39,8 +40,8 @@ class PaymentSettings(BaseModel):
 def get_subscription(conn: psycopg.Connection, business_id: UUID) -> Subscription | None:
     with conn.cursor(row_factory=class_row(Subscription)) as cur:
         return cur.execute(
-            "SELECT name AS business_name, status, monthly_fee, fee_currency, paid_through"
-            " FROM businesses WHERE id = %s",
+            "SELECT name AS business_name, status, monthly_fee, fee_currency, next_due_on,"
+            " in_trial FROM businesses WHERE id = %s",
             (business_id,),
         ).fetchone()
 
@@ -48,8 +49,8 @@ def get_subscription(conn: psycopg.Connection, business_id: UUID) -> Subscriptio
 def list_payments(conn: psycopg.Connection, business_id: UUID) -> list[Payment]:
     with conn.cursor(row_factory=class_row(Payment)) as cur:
         return cur.execute(
-            "SELECT id, paid_on, amount, currency, month, note FROM subscription_payments"
-            " WHERE business_id = %s ORDER BY month DESC, created_at DESC",
+            "SELECT id, paid_on, amount, currency, covers_from, note FROM subscription_payments"
+            " WHERE business_id = %s ORDER BY covers_from DESC, created_at DESC",
             (business_id,),
         ).fetchall()
 
@@ -61,21 +62,33 @@ def insert_payment(
     paid_on: date,
     amount: Decimal,
     currency: Currency,
-    month: date,
     note: str | None,
-) -> None:
-    """Registra el pago y corre el vencimiento hasta el fin del mes que cubre (nunca
-    para atrás: pagar un mes viejo no borra meses ya cubiertos)."""
+) -> date:
+    """Registra el pago del vencimiento actual y corre el vencimiento un mes: el mismo
+    día del mes siguiente o, si ese mes no lo tiene, su último día (31/1 → 28/2).
+    Termina la prueba gratis. Devuelve el vencimiento que quedó pago."""
+    due = conn.execute(
+        "SELECT next_due_on FROM businesses WHERE id = %s FOR UPDATE", (business_id,)
+    ).fetchone()[0]
     conn.execute(
-        "INSERT INTO subscription_payments (business_id, paid_on, amount, currency, month, note)"
+        "INSERT INTO subscription_payments"
+        " (business_id, paid_on, amount, currency, covers_from, note)"
         " VALUES (%s, %s, %s, %s, %s, %s)",
-        (business_id, paid_on, amount, currency, month, note),
+        (business_id, paid_on, amount, currency, due, note),
     )
     conn.execute(
-        "UPDATE businesses SET paid_through = greatest(coalesce(paid_through, %(end)s), %(end)s)"
-        " WHERE id = %(id)s",
-        {"end": month_end(month), "id": business_id},
+        "UPDATE businesses SET next_due_on = (next_due_on + interval '1 month')::date,"
+        " in_trial = false WHERE id = %s",
+        (business_id,),
     )
+    return due
+
+
+def set_due_date(conn: psycopg.Connection, business_id: UUID, due: date) -> bool:
+    row = conn.execute(
+        "UPDATE businesses SET next_due_on = %s WHERE id = %s RETURNING id", (due, business_id)
+    ).fetchone()
+    return row is not None
 
 
 def set_fee(

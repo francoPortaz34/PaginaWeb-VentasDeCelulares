@@ -5,6 +5,7 @@ Supabase y el backend no expone ningún otro endpoint de alta.
 """
 
 import logging
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -15,6 +16,7 @@ from pydantic import BaseModel, EmailStr, StringConstraints
 from app.admin import repository
 from app.admin.repository import BusinessOut, BusinessStatus
 from app.auth.supabase_admin import InviteFailed, SupabaseAdmin, UserAlreadyExists
+from app.subscriptions.billing import first_due_date, today_in_argentina
 from app.tenancy import AdminConnection, AppSettings
 from app.types import RequiredText
 
@@ -28,6 +30,8 @@ class BusinessIn(BaseModel):
     business_name: RequiredText
     owner_name: RequiredText
     owner_email: Annotated[EmailStr, StringConstraints(to_lower=True)]
+    # Fin de la prueba gratis. Sin fecha, la prueba dura TRIAL_DAYS desde hoy.
+    first_due_on: date | None = None
 
 
 @router.get("/businesses")
@@ -45,7 +49,8 @@ def create_business(
     if supabase is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Falta configurar Supabase")
 
-    business_id = repository.insert_business(conn, data.business_name)
+    first_due_on = data.first_due_on or first_due_date(today_in_argentina())
+    business_id = repository.insert_business(conn, data.business_name, first_due_on)
     try:
         user_id = supabase.invite(
             data.owner_email, data.owner_name, redirect_to=f"{settings.app_url}/definir-clave"

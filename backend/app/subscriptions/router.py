@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, StringConstraints, computed_field
 from app.admin import repository as admin_repository
 from app.admin.repository import BusinessOut
 from app.subscriptions import repository
-from app.subscriptions.billing import Billing, billing, month_start, today_in_argentina
+from app.subscriptions.billing import Billing, billing, today_in_argentina
 from app.subscriptions.repository import Payment, PaymentSettings, Subscription
 from app.tenancy import AccountTenant, AdminConnection
 from app.types import Currency, Money, OptionalText, RequiredText
@@ -28,7 +28,7 @@ class AccountOut(Subscription):
     @computed_field
     @property
     def billing(self) -> Billing:
-        return billing(self.paid_through, today_in_argentina())
+        return billing(self.next_due_on, self.in_trial, today_in_argentina())
 
 
 @router.get("/account")
@@ -63,9 +63,11 @@ class PaymentIn(BaseModel):
     paid_on: date = Field(default_factory=today_in_argentina)
     amount: Money
     currency: Currency
-    # Cualquier día del mes que se paga: se guarda el primero.
-    month: date
     note: Annotated[OptionalText, StringConstraints(max_length=200)] = None
+
+
+class DueDateIn(BaseModel):
+    next_due_on: date
 
 
 class FeeIn(BaseModel):
@@ -88,7 +90,8 @@ def business_payments(business_id: UUID, conn: AdminConnection) -> list[Payment]
 
 @router.post("/admin/businesses/{business_id}/payments", status_code=status.HTTP_201_CREATED)
 def register_payment(business_id: UUID, data: PaymentIn, conn: AdminConnection) -> BusinessOut:
-    """Registra el pago de un mes. Si el comercio estaba suspendido, lo reactiva."""
+    """Registra el pago del vencimiento actual y lo corre un mes. Si el comercio estaba
+    suspendido, lo reactiva."""
     business = _business(conn, business_id)
     repository.insert_payment(
         conn,
@@ -96,11 +99,18 @@ def register_payment(business_id: UUID, data: PaymentIn, conn: AdminConnection) 
         paid_on=data.paid_on,
         amount=data.amount,
         currency=data.currency,
-        month=month_start(data.month),
         note=data.note,
     )
     if business.status == "suspended":
         admin_repository.set_status(conn, business_id, "active")
+    return _business(conn, business_id)
+
+
+@router.put("/admin/businesses/{business_id}/due-date")
+def set_due_date(business_id: UUID, data: DueDateIn, conn: AdminConnection) -> BusinessOut:
+    """Cambia el próximo vencimiento: extender la prueba, cambiar el día de cobro, etc."""
+    if not repository.set_due_date(conn, business_id, data.next_due_on):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
     return _business(conn, business_id)
 
 
